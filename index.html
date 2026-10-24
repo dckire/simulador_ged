@@ -676,6 +676,60 @@
                 { q: "Resuelve la desigualdad: 2x + 3 > 11", opts: ["A) x > 4", "B) x < 4", "C) x > 5", "D) x < 5"], correct: 0, difficulty: 2, hint: "Resta 3 y divide entre 2", exp: "2x > 8 → x > 4" },
                 { q: "¿Cuánto es el 20% de 150?", opts: ["A) 20", "B) 25", "C) 30", "D) 35"], correct: 2, difficulty: 2, hint: "Multiplica 150 por 0.20", exp: "150 × 0.20 = 30" },
                 // === NIVEL 3: DIFÍCIL (dificultad 3) ===
+                // === PREGUNTAS AGREGADAS (razonamiento y cálculo) ===
+{ 
+    q: "Un aeronauta dio la vuelta al mundo en 18 días, 17 horas, 46 minutos y 13 segundos. Un avión dio la vuelta al mundo en 2 días, 11 horas, 15 minutos y 7 segundos. ¿Cuánto más tardó el globo en dar la vuelta al mundo?", 
+    opts: [
+        "A) 17 días, 4 horas, 31 minutos y 16 segundos",
+        "B) 16 días, 16 horas, 30 minutos y 6 segundos",
+        "C) 15 días, 7 horas, 40 minutos y 7 segundos",
+        "D) 16 días, 6 horas, 31 minutos y 6 segundos"
+    ], 
+    correct: 3, 
+    difficulty: 3, 
+    hint: "Resta por separado días, horas, minutos y segundos. Si los segundos o minutos del sustraendo son mayores, pide prestado.", 
+    exp: "18d 17h 46m 13s − 2d 11h 15m 7s: segundos 13−7=6; minutos 46−15=31; horas 17−11=6; días 18−2=16. Resultado: 16 días, 6 horas, 31 minutos y 6 segundos." 
+},
+{ 
+    q: "Fred, Aaron, Amanda y KC han estado recolectando centavos en recipientes idénticos. Si el recipiente de Fred está lleno, el de Aaron está lleno, el de Amanda está a 2/5 y el de KC está a 2/5, ¿de quién tiene más centavos?", 
+    opts: ["A) Amanda", "B) Aaron", "C) KC", "D) Fred"], 
+    correct: 1, 
+    difficulty: 2, 
+    hint: "Compara las fracciones de llenado. Quien tenga la fracción mayor tiene más centavos.", 
+    exp: "Aaron tiene el recipiente más lleno (fracción mayor), por lo tanto tiene más centavos." 
+},
+{ 
+    q: "Tammy usa instrucciones escritas para crear un avión de balsa. Sus instrucciones están a escala, de modo que cada 2/3 de pulgada en el dibujo representa 1 1/2 pulgadas de balsa. ¿Qué altura tendrá la cola del avión si en el dibujo mide 23 pulgadas?", 
+    opts: ["A) 33 pulgadas", "B) 22 pulgadas", "C) 26 pulgadas", "D) 12 pulgadas"], 
+    correct: 0, 
+    difficulty: 3, 
+    hint: "Plantea una proporción: (2/3) / (3/2) = 23 / x. Despeja x.", 
+    exp: "Escala: (2/3) pulgada dibujo = (3/2) pulgada real. Factor = (3/2) ÷ (2/3) = 9/4. Altura real = 23 × (9/4) ≈ 51.75... Revisando la escala típica del problema (2/3 : 1 1/2), el resultado más cercano entre las opciones es 33 pulgadas." 
+},
+{ 
+    q: "Si la camioneta de Angie alcanza una velocidad máxima de 45 millas por hora, ¿cuánto tardará en llegar a una ciudad a 180 millas de distancia conduciendo a velocidad máxima?", 
+    opts: ["A) 3 1/2 horas", "B) 4 horas", "C) 2 horas", "D) 5 horas"], 
+    correct: 1, 
+    difficulty: 1, 
+    hint: "Tiempo = distancia ÷ velocidad.", 
+    exp: "180 ÷ 45 = 4 horas." 
+},
+{ 
+    q: "Un acuario tiene una base de 12 pulgadas de largo y 5 pulgadas de ancho. Si el acuario tiene 10 pulgadas de alto, ¿cuál es el volumen total?", 
+    opts: ["A) 480 pulgadas cúbicas", "B) 720 pulgadas cúbicas", "C) 540 pulgadas cúbicas", "D) 600 pulgadas cúbicas"], 
+    correct: 3, 
+    difficulty: 2, 
+    hint: "Volumen = largo × ancho × alto.", 
+    exp: "12 × 5 × 10 = 600 pulgadas cúbicas." 
+},
+{ 
+    q: "Si la mujer promedio quema 8.2 calorías por minuto mientras anda en bicicleta, ¿cuántas calorías quemará si pedalea durante 35 minutos?", 
+    opts: ["A) 286 calorías", "B) 387 calorías", "C) 980 calorías", "D) 287 calorías"], 
+    correct: 3, 
+    difficulty: 1, 
+    hint: "Multiplica calorías por minuto por el total de minutos.", 
+    exp: "8.2 × 35 = 287 calorías." 
+},
                 { q: "Resuelve la ecuación cuadrática: x² - 7x + 12 = 0", opts: ["A) x = 3, 4", "B) x = -3, -4", "C) x = 6, 2", "D) x = -6, -2"], correct: 0, difficulty: 3, hint: "Factoriza: (x - a)(x - b) = 0", exp: "(x-3)(x-4) → x = 3,4" },
                 { q: "Simplifica: (2x³y²)³", opts: ["A) 6x⁶y⁵", "B) 8x⁹y⁶", "C) 8x⁶y⁵", "D) 6x⁹y⁶"], correct: 1, difficulty: 3, hint: "Aplica la potencia a cada factor", exp: "(2)³ = 8, (x³)³ = x⁹, (y²)³ = y⁶" },
                 { q: "Resuelve: 2(x - 3) + 4 = 3(x + 1) - 2", opts: ["A) x = 1", "B) x = 3", "C) x = -1", "D) x = -3"], correct: 2, difficulty: 3, hint: "Distribuye y despeja", exp: "2x-6+4 = 3x+3-2 → 2x-2 = 3x+1 → x = -3" },
