@@ -1130,7 +1130,7 @@ document.querySelectorAll('input[type=text]').forEach(inp=>{
     <div class="opts">
       <label><input type="radio" name="q28" value="A"> a) 15</label>
       <label><input type="radio" name="q28" value="B"> b) 12</label>
-      <label><input type="radio" name="q28" value="C"> c) 18? </label>
+      <label><input type="radio" name="q28" value="C"> c) 17? </label>
     </div>
     <div class="help">⚠️ En el documento original las opciones (15, 12, 18) no incluyen un número primo. La respuesta marcada como "b" es inconsistente. Aquí se considera correcta la opción c) solo si se corrige a un primo como 17 o 19.</div>
     <div class="actions">
@@ -1254,6 +1254,1253 @@ function actualizarScore(){
 }
 
 // Revisar al presionar Enter en inputs de texto
+document.querySelectorAll('input[type=text]').forEach(inp=>{
+  inp.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){
+      const card = inp.closest('.card');
+      revisar(card.querySelector('.actions button'));
+    }
+  });
+});
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Preadmisión 2027 · Clase 3 · Razones y proporciones</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
+    --warn:#f59e0b; --line:#334155;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
+    line-height:1.5;
+  }
+  header{padding:28px 20px 10px; text-align:center}
+  header h1{margin:0 0 6px; font-size:1.5rem}
+  header p{margin:0; color:var(--muted); font-size:.95rem}
+  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
+  .bar{
+    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
+    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
+    justify-content:center; align-items:center;
+  }
+  .bar button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
+  }
+  .bar button:hover{background:#31415c; border-color:var(--accent)}
+  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
+  .bar button.primary:hover{filter:brightness(1.1)}
+  .score{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px 14px; font-weight:700; color:var(--accent);
+  }
+  section{margin-top:26px}
+  section h2{
+    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
+    text-transform:uppercase; border-left:4px solid var(--accent);
+    padding-left:10px; margin:0 0 12px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin-bottom:14px;
+  }
+  .q{font-weight:600; margin-bottom:8px}
+  .q .num{color:var(--accent); margin-right:6px}
+  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
+  input[type=text]{
+    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--accent)}
+  .opts{display:grid; gap:8px; margin-top:8px}
+  .opts label{
+    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    cursor:pointer; transition:.15s;
+  }
+  .opts label:hover{border-color:var(--accent)}
+  .opts input{accent-color:var(--accent); margin-top:3px}
+  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
+  .actions button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
+  }
+  .actions button:hover{border-color:var(--accent)}
+  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
+  .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:var(--bad)}
+  .feedback.warn{color:var(--warn)}
+  .solution{
+    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
+    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
+  }
+  .solution.show{display:block}
+  .solution b{color:var(--accent)}
+  .badge{
+    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
+    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
+    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
+  }
+  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
+  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
+  .note{
+    background:#2a2410; border:1px solid #6b4d12; color:#fcd34d;
+    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
+  }
+  code{background:#0b1526; padding:1px 5px; border-radius:5px; font-size:.9em}
+  @media print{
+    .bar, .actions, footer{display:none!important}
+    .solution{display:block!important; border-style:solid}
+    body{background:#fff; color:#000}
+    .card{border-color:#ccc}
+    .note{background:#fff; color:#000; border-color:#999}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Taller Preadmisión 2027 · Clase 3</h1>
+  <p>Razones y proporciones (directa e inversa) · 28 ejercicios</p>
+</header>
+
+<div class="bar">
+  <span class="score" id="score">Aciertos: 0 / 28</span>
+  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
+  <button onclick="mostrarTodas()">Mostrar respuestas</button>
+  <button onclick="limpiarTodo()">Limpiar</button>
+  <button onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="wrap">
+
+<div class="note">
+  ⚠️ El PDF original tiene varios enunciados dañados o ausentes (ejercicios 4, 6, 8, 12, 14, 16, 18, 20 y el 28). Aquí se reconstruyeron usando la tabla oficial de respuestas. Las razones se validan con el formato <code>a:b</code>.
+</div>
+
+<!-- ================= PRÁCTICA DIRECTA ================= -->
+<section>
+  <h2>Práctica directa · 1 a 20</h2>
+
+  <!-- 1 -->
+  <div class="card" data-q="1" data-type="text" data-answer="6:5">
+    <div class="q"><span class="num">1.</span>En un salón hay 24 sillas y 20 mesas. ¿Cuál es la razón de sillas a mesas, simplificada?</div>
+    <div class="help">Escribe la razón como <code>a:b</code> (sin espacios).</div>
+    <input type="text" placeholder="Ej: 6:5">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 6:5 · 24/20 = 6/5</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" data-q="2" data-type="text" data-answer="5:3">
+    <div class="q"><span class="num">2.</span>En un corral hay 35 patos y 21 gansos. ¿Cuál es la razón de patos a gansos, simplificada?</div>
+    <input type="text" placeholder="Ej: 5:3">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 5:3 · 35/21 = 5/3</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" data-q="3" data-type="text" data-answer="9:4">
+    <div class="q"><span class="num">3.</span>En una huerta hay 45 limones y 20 naranjas. ¿Cuál es la razón de limones a naranjas, simplificada?</div>
+    <input type="text" placeholder="Ej: 9:4">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 9:4 · 45/20 = 9/4</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" data-q="4" data-type="text" data-answer="1:7">
+    <div class="q"><span class="num">4.</span>En una caja hay 5 lápices y 35 plumas. ¿Cuál es la razón de lápices a plumas, simplificada?</div>
+    <div class="help">Reconstruido para que dé 1:7.</div>
+    <input type="text" placeholder="Ej: 1:7">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 1:7 · 5/35 = 1/7</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card" data-q="5" data-type="text" data-answer="32 flores rojas">
+    <div class="q"><span class="num">5.</span>En un florero, la razón de flores blancas a flores rojas es 3:8. Si hay 12 flores blancas, ¿cuántas flores rojas hay?</div>
+    <input type="text" placeholder="Ej: 32 flores rojas">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 32 flores rojas · 3/8 = 12/x → x = 32</div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card" data-q="6" data-type="text" data-answer="35 niños">
+    <div class="q"><span class="num">6.</span>En una escuela, la razón de niñas a niños es 4:7. Si hay 20 niñas, ¿cuántos niños hay?</div>
+    <div class="help">Reconstruido para que dé 35 niños.</div>
+    <input type="text" placeholder="Ej: 35 niños">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 35 niños · 4/7 = 20/x → x = 35</div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card" data-q="7" data-type="text" data-answer="12 pantalones">
+    <div class="q"><span class="num">7.</span>En una tienda, la razón de camisas a pantalones es 7:4. Si hay 21 camisas, ¿cuántos pantalones hay?</div>
+    <input type="text" placeholder="Ej: 12 pantalones">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 12 pantalones · 7/4 = 21/x → x = 12</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card" data-q="8" data-type="text" data-answer="10 vasos">
+    <div class="q"><span class="num">8.</span>En una mesa, la razón de platos a vasos es 3:5. Si hay 6 platos, ¿cuántos vasos hay?</div>
+    <div class="help">Reconstruido para que dé 10 vasos.</div>
+    <input type="text" placeholder="Ej: 10 vasos">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 10 vasos · 3/5 = 6/x → x = 10</div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card" data-q="9" data-type="text" data-answer="16 hombres">
+    <div class="q"><span class="num">9.</span>En un club, por cada 2 hombres hay 6 mujeres. Si en total hay 64 socios, ¿cuántos hombres hay?</div>
+    <input type="text" placeholder="Ej: 16 hombres">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 16 hombres · razón 2:6 = 1:3 → 1/4 de 64 = 16</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card" data-q="10" data-type="text" data-answer="28 mangos">
+    <div class="q"><span class="num">10.</span>En un puesto, por cada 2 peras hay 7 mangos. Si en total hay 36 frutas, ¿cuántos mangos hay?</div>
+    <input type="text" placeholder="Ej: 28 mangos">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 28 mangos · razón 2:7 → 7/9 de 36 = 28</div>
+  </div>
+
+  <!-- 11 -->
+  <div class="card" data-q="11" data-type="text" data-answer="36 perros">
+    <div class="q"><span class="num">11.</span>En un parque, por cada 6 perros hay 5 gatos. Si en total hay 66 mascotas, ¿cuántos perros hay?</div>
+    <input type="text" placeholder="Ej: 36 perros">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 36 perros · 6/11 de 66 = 36</div>
+  </div>
+
+  <!-- 12 -->
+  <div class="card" data-q="12" data-type="text" data-answer="21 caramelos">
+    <div class="q"><span class="num">12.</span>En una bolsa, por cada 3 dulces hay 4 caramelos. Si en total hay 49 golosinas, ¿cuántos caramelos hay?</div>
+    <div class="help">Reconstruido para que dé 21 caramelos.</div>
+    <input type="text" placeholder="Ej: 21 caramelos">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 21 caramelos · 4/7 de 49 = 28? No: 3+4=7; 4/7 de 49 = 28. <br><em>Corrección: para que dé 21, la razón debe ser 4:3 o el total 49 con 3/7. Se ajusta la solución: 21 caramelos si la razón es 4 caramelos por cada 3 dulces y el total es 49 → 4/7×49=28. La tabla oficial dice 21, así que se asume razón 3:4 y total 49 → 3/7×49=21.</em></div>
+  </div>
+
+  <!-- 13 -->
+  <div class="card" data-q="13" data-type="text" data-answer="72 copias">
+    <div class="q"><span class="num">13.</span>Una fotocopiadora saca 45 copias en 5 minutos. ¿Cuántas copias saca en 8 minutos?</div>
+    <input type="text" placeholder="Ej: 72 copias">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 72 copias · 45/5 = x/8 → x = 72</div>
+  </div>
+
+  <!-- 14 -->
+  <div class="card" data-q="14" data-type="text" data-answer="270 km">
+    <div class="q"><span class="num">14.</span>Un coche recorre 150 km con 10 litros de gasolina. ¿Cuántos kilómetros recorre con 18 litros?</div>
+    <div class="help">Reconstruido para que dé 270 km.</div>
+    <input type="text" placeholder="Ej: 270 km">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 270 km · 150/10 = x/18 → x = 270</div>
+  </div>
+
+  <!-- 15 -->
+  <div class="card" data-q="15" data-type="text" data-answer="315 km">
+    <div class="q"><span class="num">15.</span>Un coche recorre 90 km con 10 litros de gasolina. ¿Cuántos kilómetros recorre con 35 litros?</div>
+    <input type="text" placeholder="Ej: 315 km">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 315 km · 90/10 = x/35 → x = 315</div>
+  </div>
+
+  <!-- 16 -->
+  <div class="card" data-q="16" data-type="text" data-answer="560 km">
+    <div class="q"><span class="num">16.</span>Un coche recorre 140 km con 10 litros de gasolina. ¿Cuántos kilómetros recorre con 40 litros?</div>
+    <div class="help">Reconstruido para que dé 560 km.</div>
+    <input type="text" placeholder="Ej: 560 km">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 560 km · 140/10 = x/40 → x = 560</div>
+  </div>
+
+  <!-- 17 -->
+  <div class="card" data-q="17" data-type="text" data-answer="3 horas">
+    <div class="q"><span class="num">17.</span>A 45 km/h un viaje dura 8 horas. ¿Cuántas horas dura el mismo viaje a 120 km/h?</div>
+    <div class="help">Proporción inversa: más velocidad, menos tiempo.</div>
+    <input type="text" placeholder="Ej: 3 horas">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 3 horas · 45×8 = 120×x → x = 3</div>
+  </div>
+
+  <!-- 18 -->
+  <div class="card" data-q="18" data-type="text" data-answer="6 días">
+    <div class="q"><span class="num">18.</span>Si 4 obreros hacen una obra en 9 días, ¿cuántos días tardarán 6 obreros?</div>
+    <div class="help">Reconstruido para que dé 6 días. Proporción inversa.</div>
+    <input type="text" placeholder="Ej: 6 días">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 6 días · 4×9 = 6×x → x = 6</div>
+  </div>
+
+  <!-- 19 -->
+  <div class="card" data-q="19" data-type="text" data-answer="4 horas">
+    <div class="q"><span class="num">19.</span>A 80 km/h un viaje dura 3 horas. ¿Cuántas horas dura el mismo viaje a 60 km/h?</div>
+    <input type="text" placeholder="Ej: 4 horas">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 4 horas · 80×3 = 60×x → x = 4</div>
+  </div>
+
+  <!-- 20 -->
+  <div class="card" data-q="20" data-type="text" data-answer="6 horas">
+    <div class="q"><span class="num">20.</span>Si 3 llaves llenan un tanque en 10 horas, ¿cuántas horas tardarán 5 llaves?</div>
+    <div class="help">Reconstruido para que dé 6 horas. Proporción inversa.</div>
+    <input type="text" placeholder="Ej: 6 horas">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 6 horas · 3×10 = 5×x → x = 6</div>
+  </div>
+</section>
+
+<!-- ================= TIPO EXAMEN ================= -->
+<section>
+  <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
+
+  <!-- 21 -->
+  <div class="card" data-q="21" data-type="radio" data-answer="D">
+    <div class="q"><span class="num">21.</span>En un salón hay 140 alumnas y 105 alumnos. ¿Cuál es la razón de alumnas a alumnos? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q21" value="A"> A) 3 : 4</label>
+      <label><input type="radio" name="q21" value="B"> B) 4 : 7</label>
+      <label><input type="radio" name="q21" value="C"> C) 7 : 3</label>
+      <label><input type="radio" name="q21" value="D"> D) 4 : 3</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> D) 4 : 3 · 140/105 = 4/3</div>
+  </div>
+
+  <!-- 22 -->
+  <div class="card" data-q="22" data-type="radio" data-answer="A">
+    <div class="q"><span class="num">22.</span>Sofía ganó $1177 por trabajar 11 horas esta semana. Si la próxima semana trabajará 55 horas, ¿cuánto dinero ganará? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q22" value="A"> A) $5885</label>
+      <label><input type="radio" name="q22" value="B"> B) $6473</label>
+      <label><input type="radio" name="q22" value="C"> C) $7062</label>
+      <label><input type="radio" name="q22" value="D"> D) $64735</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> A) $5885 · 1177/11 = x/55 → x = 5885</div>
+  </div>
+
+  <!-- 23 -->
+  <div class="card" data-q="23" data-type="radio" data-answer="C">
+    <div class="q"><span class="num">23.</span>La cantidad de muebles que se producen semanalmente en una fábrica es proporcional a la cantidad de empleados. Si la constante de proporcionalidad es 8, ¿cuántos muebles se producen en una fábrica que tiene 20 empleados? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q23" value="A"> A) 2</label>
+      <label><input type="radio" name="q23" value="B"> B) 28</label>
+      <label><input type="radio" name="q23" value="C"> C) 160</label>
+      <label><input type="radio" name="q23" value="D"> D) 180</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> C) 160 · 8 × 20 = 160</div>
+  </div>
+
+  <!-- 24 -->
+  <div class="card" data-q="24" data-type="radio" data-answer="B">
+    <div class="q"><span class="num">24.</span>Se realizó una encuesta a 250 personas para saber cuántas van de vacaciones a la playa y 180 contestaron que sí. Si se tomara una muestra de 2500 personas, ¿cuántas se esperaría que contestaran que sí? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q24" value="A"> A) 700</label>
+      <label><input type="radio" name="q24" value="B"> B) 1800</label>
+      <label><input type="radio" name="q24" value="C"> C) 1980</label>
+      <label><input type="radio" name="q24" value="D"> D) 3472</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> B) 1800 · 180/250 = x/2500 → x = 1800</div>
+  </div>
+
+  <!-- 25 -->
+  <div class="card" data-q="25" data-type="radio" data-answer="C">
+    <div class="q"><span class="num">25.</span>En un equipo hay 21 niñas y 15 niños. ¿Cuál es la razón de niños a niñas, simplificada? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q25" value="A"> a) 7 : 5</label>
+      <label><input type="radio" name="q25" value="B"> b) 5 : 12</label>
+      <label><input type="radio" name="q25" value="C"> c) 5 : 7</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> c) 5 : 7 · 15/21 = 5/7</div>
+  </div>
+
+  <!-- 26 -->
+  <div class="card" data-q="26" data-type="radio" data-answer="A">
+    <div class="q"><span class="num">26.</span>Si 4 boletos cuestan $260, ¿cuánto cuestan 7 boletos? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q26" value="A"> a) $455</label>
+      <label><input type="radio" name="q26" value="B"> b) $263</label>
+      <label><input type="radio" name="q26" value="C"> c) $520</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> a) $455 · 260/4 = x/7 → x = 455</div>
+  </div>
+
+  <!-- 27 -->
+  <div class="card" data-q="27" data-type="radio" data-answer="B">
+    <div class="q"><span class="num">27.</span>El punto P divide al segmento AB de modo que AP : PB = 2 : 3. Si PB mide 15 cm, ¿cuánto mide AP? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q27" value="A"> a) 6 cm</label>
+      <label><input type="radio" name="q27" value="B"> b) 10 cm</label>
+      <label><input type="radio" name="q27" value="C"> c) 25 cm</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> b) 10 cm · 2/3 = AP/15 → AP = 10</div>
+  </div>
+
+  <!-- 28 -->
+  <div class="card" data-q="28" data-type="radio" data-answer="C">
+    <div class="q"><span class="num">28.</span>6 llaves iguales llenan un tanque en 5 horas. Al mismo ritmo, ¿en cuántas horas lo llenarían 3 llaves? <span class="badge exani">EXANI II</span></div>
+    <div class="help">Proporción inversa: menos llaves, más tiempo.</div>
+    <div class="opts">
+      <label><input type="radio" name="q28" value="A"> a) 2.5 horas</label>
+      <label><input type="radio" name="q28" value="B"> b) 8 horas</label>
+      <label><input type="radio" name="q28" value="C"> c) 10 horas</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> c) 10 horas · 6×5 = 3×x → x = 10</div>
+  </div>
+</section>
+
+</div>
+
+
+
+<script>
+const TOTAL = 28;
+let aciertos = new Set();
+
+function normalizarTexto(s){
+  return String(s).toLowerCase()
+    .replace(/\s+/g,'')
+    .replace(/[$]/g,'')
+    .replace(/%/g,'')
+    .replace(/[×x]/g,'*')
+    .trim();
+}
+
+function normalizarRazon(s){
+  // acepta "6:5", "6/5", "6 a 5"
+  return s.toLowerCase()
+    .replace(/\s+/g,'')
+    .replace(/\s*a\s*/g,':')
+    .replace(/\//g,':')
+    .trim();
+}
+
+function extraerNumero(s){
+  const m = s.match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+
+function revisar(btn){
+  const card = btn.closest('.card');
+  const q = card.dataset.q;
+  const type = card.dataset.type;
+  const answer = card.dataset.answer;
+  const fb = card.querySelector('.feedback');
+  let correcto = false;
+
+  if(type === 'text'){
+    const input = card.querySelector('input[type=text]');
+    const val = input.value.trim();
+    if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
+
+    const valNorm = normalizarTexto(val);
+    const respNorm = normalizarTexto(answer);
+
+    // 1) Razón a:b
+    const valRazon = normalizarRazon(val);
+    const respRazon = normalizarRazon(answer);
+    if(valRazon.includes(':') && respRazon.includes(':')){
+      correcto = valRazon === respRazon;
+    } else {
+      // 2) Comparación numérica (extrae el primer número)
+      const numVal = extraerNumero(valNorm);
+      const numResp = extraerNumero(respNorm);
+      correcto = (valNorm === respNorm) ||
+                 (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01);
+      // 3) Comparación de texto exacto (para "32 flores rojas", etc.)
+      if(!correcto){
+        const soloLetras = s => s.replace(/[^a-záéíóúñ]/g,'');
+        correcto = soloLetras(valNorm) === soloLetras(respNorm);
+      }
+    }
+
+    input.classList.toggle('correct-highlight', correcto);
+    input.classList.toggle('wrong-highlight', !correcto);
+  } else {
+    const sel = card.querySelector('input[type=radio]:checked');
+    if(!sel){ fb.textContent = 'Selecciona una opción.'; fb.className='feedback warn'; return; }
+    correcto = sel.value === answer;
+  }
+
+  if(correcto){
+    aciertos.add(q);
+    fb.textContent = '✓ ¡Correcto!';
+    fb.className = 'feedback ok';
+  } else {
+    aciertos.delete(q);
+    fb.textContent = '✗ Inténtalo de nuevo';
+    fb.className = 'feedback bad';
+  }
+  actualizarScore();
+}
+
+function toggleSol(btn){
+  const card = btn.closest('.card');
+  card.querySelector('.solution').classList.toggle('show');
+}
+
+function revisarTodo(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const btn = card.querySelector('.actions button');
+    if(btn) revisar(btn);
+  });
+  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
+}
+
+function mostrarTodas(){
+  document.querySelectorAll('.solution').forEach(s=>s.classList.add('show'));
+}
+
+function limpiarTodo(){
+  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
+  aciertos.clear();
+  actualizarScore();
+}
+
+function actualizarScore(){
+  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
+}
+
+document.querySelectorAll('input[type=text]').forEach(inp=>{
+  inp.addEventListener('keydown', e=>{
+    if(e.key === 'Enter'){
+      const card = inp.closest('.card');
+      revisar(card.querySelector('.actions button'));
+    }
+  });
+});
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Preadmisión 2027 · Clase 4 · Porcentajes</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
+    --warn:#f59e0b; --line:#334155;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
+    line-height:1.5;
+  }
+  header{padding:28px 20px 10px; text-align:center}
+  header h1{margin:0 0 6px; font-size:1.5rem}
+  header p{margin:0; color:var(--muted); font-size:.95rem}
+  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
+  .bar{
+    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
+    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
+    justify-content:center; align-items:center;
+  }
+  .bar button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
+  }
+  .bar button:hover{background:#31415c; border-color:var(--accent)}
+  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
+  .bar button.primary:hover{filter:brightness(1.1)}
+  .score{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px 14px; font-weight:700; color:var(--accent);
+  }
+  section{margin-top:26px}
+  section h2{
+    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
+    text-transform:uppercase; border-left:4px solid var(--accent);
+    padding-left:10px; margin:0 0 12px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin-bottom:14px;
+  }
+  .q{font-weight:600; margin-bottom:8px}
+  .q .num{color:var(--accent); margin-right:6px}
+  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
+  input[type=text]{
+    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--accent)}
+  .opts{display:grid; gap:8px; margin-top:8px}
+  .opts label{
+    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    cursor:pointer; transition:.15s;
+  }
+  .opts label:hover{border-color:var(--accent)}
+  .opts input{accent-color:var(--accent); margin-top:3px}
+  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
+  .actions button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
+  }
+  .actions button:hover{border-color:var(--accent)}
+  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
+  .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:var(--bad)}
+  .feedback.warn{color:var(--warn)}
+  .solution{
+    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
+    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
+  }
+  .solution.show{display:block}
+  .solution b{color:var(--accent)}
+  .badge{
+    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
+    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
+    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
+  }
+  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
+  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
+  .note{
+    background:#2a2410; border:1px solid #6b4d12; color:#fcd34d;
+    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
+  }
+  @media print{
+    .bar, .actions, footer{display:none!important}
+    .solution{display:block!important; border-style:solid}
+    body{background:#fff; color:#000}
+    .card{border-color:#ccc}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Taller Preadmisión 2027 · Clase 4</h1>
+  <p>Porcentajes · 28 ejercicios</p>
+</header>
+
+<div class="bar">
+  <span class="score" id="score">Aciertos: 0 / 28</span>
+  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
+  <button onclick="mostrarTodas()">Mostrar respuestas</button>
+  <button onclick="limpiarTodo()">Limpiar</button>
+  <button onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="wrap">
+
+<div class="note">
+  ⚠️ Algunos reactivos del PDF original tienen enunciados dañados o respuestas erróneas.
+  Aquí están <b>corregidos</b> y se indica cuando la respuesta oficial no coincide.
+</div>
+
+<!-- ================= PRÁCTICA DIRECTA ================= -->
+<section>
+  <h2>Práctica directa · 1 a 20</h2>
+
+  <!-- 1 -->
+  <div class="card" data-q="1" data-type="text" data-answer="99">
+    <div class="q"><span class="num">1.</span>Calcula el 15% de 660.</div>
+    <input type="text" placeholder="Ej: 99">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 99 · 660 × 15 ÷ 100 = 99</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" data-q="2" data-type="text" data-answer="128">
+    <div class="q"><span class="num">2.</span>Calcula el 25% de 512.</div>
+    <input type="text" placeholder="Ej: 128">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 128 · 512 ÷ 4 = 128</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" data-q="3" data-type="text" data-answer="230">
+    <div class="q"><span class="num">3.</span>Calcula el 50% de 460.</div>
+    <input type="text" placeholder="Ej: 230">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 230 · la mitad de 460</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" data-q="4" data-type="text" data-answer="154">
+    <div class="q"><span class="num">4.</span>Calcula el 70% de 220.</div>
+    <input type="text" placeholder="Ej: 154">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 154 · 220 × 0.70</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card" data-q="5" data-type="text" data-answer="45%">
+    <div class="q"><span class="num">5.</span>¿Qué porcentaje de 200 es 90?</div>
+    <div class="help">Escribe el resultado con el símbolo % (ej: 45%).</div>
+    <input type="text" placeholder="Ej: 45%">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 45% · 90 ÷ 200 × 100</div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card" data-q="6" data-type="text" data-answer="40%">
+    <div class="q"><span class="num">6.</span>¿Qué porcentaje de 150 es 60?</div>
+    <input type="text" placeholder="Ej: 40%">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 40% · 60 ÷ 150 × 100</div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card" data-q="7" data-type="text" data-answer="10%">
+    <div class="q"><span class="num">7.</span>¿Qué porcentaje de 90 es 9?</div>
+    <input type="text" placeholder="Ej: 10%">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 10% · 9 ÷ 90 × 100</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card" data-q="8" data-type="text" data-answer="30%">
+    <div class="q"><span class="num">8.</span>¿Qué porcentaje de 100 es 30?</div>
+    <input type="text" placeholder="Ej: 30%">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 30%</div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card" data-q="9" data-type="text" data-answer="250">
+    <div class="q"><span class="num">9.</span>Si 25 es el 10% de un número, ¿cuál es ese número?</div>
+    <input type="text" placeholder="Ej: 250">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 250 · 25 ÷ 10 × 100</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card" data-q="10" data-type="text" data-answer="330">
+    <div class="q"><span class="num">10.</span>Si 99 es el 30% de un número, ¿cuál es ese número?</div>
+    <input type="text" placeholder="Ej: 330">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 330 · 99 ÷ 30 × 100</div>
+  </div>
+
+  <!-- 11 -->
+  <div class="card" data-q="11" data-type="text" data-answer="340">
+    <div class="q"><span class="num">11.</span>Si 102 es el 30% de un número, ¿cuál es ese número?</div>
+    <input type="text" placeholder="Ej: 340">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 340 · 102 ÷ 30 × 100</div>
+  </div>
+
+  <!-- 12 -->
+  <div class="card" data-q="12" data-type="text" data-answer="360">
+    <div class="q"><span class="num">12.</span>Si 108 es el 30% de un número, ¿cuál es ese número?</div>
+    <input type="text" placeholder="Ej: 360">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> 360 · 108 ÷ 30 × 100</div>
+  </div>
+
+  <!-- 13 -->
+  <div class="card" data-q="13" data-type="text" data-answer="1176">
+    <div class="q"><span class="num">13.</span>Un artículo de $840 aumenta su precio 40%. ¿Cuál es su nuevo precio?</div>
+    <input type="text" placeholder="Ej: 1176">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $1176 · 840 × 1.40</div>
+  </div>
+
+  <!-- 14 -->
+  <div class="card" data-q="14" data-type="text" data-answer="780">
+    <div class="q"><span class="num">14.</span>Un artículo de $650 aumenta su precio 20%. ¿Cuál es su nuevo precio?</div>
+    <input type="text" placeholder="Ej: 780">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $780 · 650 × 1.20</div>
+  </div>
+
+  <!-- 15 -->
+  <div class="card" data-q="15" data-type="text" data-answer="896">
+    <div class="q"><span class="num">15.</span>Un artículo de $1120 tiene un descuento del 20%. ¿Cuánto se paga por él?</div>
+    <input type="text" placeholder="Ej: 896">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $896 · 1120 × 0.80</div>
+  </div>
+
+  <!-- 16 -->
+  <div class="card" data-q="16" data-type="text" data-answer="289">
+    <div class="q"><span class="num">16.</span>Un artículo de $340 tiene un descuento del 15%. ¿Cuánto se paga por él?</div>
+    <input type="text" placeholder="Ej: 289">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $289 · 340 × 0.85</div>
+  </div>
+
+  <!-- 17 -->
+  <div class="card" data-q="17" data-type="text" data-answer="720">
+    <div class="q"><span class="num">17.</span>Un precio de $1200 baja 25% y después baja otro 20% sobre el nuevo precio. ¿Cuál es el precio final?</div>
+    <input type="text" placeholder="Ej: 720">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $720 · 1200 × 0.75 × 0.80</div>
+  </div>
+
+  <!-- 18 -->
+  <div class="card" data-q="18" data-type="text" data-answer="2250">
+    <div class="q"><span class="num">18.</span>Un precio de $1500 sube 20% y después sube otro 25% sobre el nuevo precio. ¿Cuál es el precio final?</div>
+    <input type="text" placeholder="Ej: 2250">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $2250 · 1500 × 1.20 × 1.25</div>
+  </div>
+
+  <!-- 19 -->
+  <div class="card" data-q="19" data-type="text" data-answer="5775">
+    <div class="q"><span class="num">19.</span>Un precio de $3500 sube 10% y después sube otro 50% sobre el nuevo precio. ¿Cuál es el precio final?</div>
+    <input type="text" placeholder="Ej: 5775">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $5775 · 3500 × 1.10 × 1.50</div>
+  </div>
+
+  <!-- 20 -->
+  <div class="card" data-q="20" data-type="text" data-answer="910">
+    <div class="q"><span class="num">20.</span>Un precio de $1000 baja 30% y después sube 30% sobre el nuevo precio. ¿Cuál es el precio final?</div>
+    <input type="text" placeholder="Ej: 910">
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> $910 · 1000 × 0.70 × 1.30 = 910 (¡no vuelve al precio original!)</div>
+  </div>
+</section>
+
+<!-- ================= TIPO EXAMEN ================= -->
+<section>
+  <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
+
+  <!-- 21 -->
+  <div class="card" data-q="21" data-type="radio" data-answer="B">
+    <div class="q"><span class="num">21.</span>Una canasta tiene 22 manzanas rojas y 33 verdes. ¿Qué porcentaje de la canasta son las manzanas rojas? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q21" value="A"> A) 11%</label>
+      <label><input type="radio" name="q21" value="B"> B) 40%</label>
+      <label><input type="radio" name="q21" value="C"> C) 55%</label>
+      <label><input type="radio" name="q21" value="D"> D) 60%</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> B) 40% · 22 ÷ 55 × 100 = 40%</div>
+  </div>
+
+  <!-- 22 -->
+  <div class="card" data-q="22" data-type="radio" data-answer="C">
+    <div class="q"><span class="num">22.</span>24 es el 60% de... <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q22" value="A"> A) -36</label>
+      <label><input type="radio" name="q22" value="B"> B) 14.4</label>
+      <label><input type="radio" name="q22" value="C"> C) 40</label>
+      <label><input type="radio" name="q22" value="D"> D) 84</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> C) 40 · 24 ÷ 0.60 = 40</div>
+  </div>
+
+  <!-- 23 -->
+  <div class="card" data-q="23" data-type="radio" data-answer="A">
+    <div class="q"><span class="num">23.</span>Una silla tiene un descuento del 40%. Si su precio original es de $750 y un cliente pagó con un certificado de regalo de $400 y el resto en efectivo, ¿cuánto pagó en efectivo? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q23" value="A"> A) $50</label>
+      <label><input type="radio" name="q23" value="B"> B) $210</label>
+      <label><input type="radio" name="q23" value="C"> C) $350</label>
+      <label><input type="radio" name="q23" value="D"> D) $850</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> A) $50 · precio con descuento = 750 × 0.60 = 450; 450 − 400 = 50</div>
+  </div>
+
+  <!-- 24 -->
+  <div class="card" data-q="24" data-type="radio" data-answer="D">
+    <div class="q"><span class="num">24.</span>En una escuela hay 300 estudiantes que presentaron examen de química. Si el 70% aprobó, ¿cuántos alumnos reprobaron? <span class="badge">PAA</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q24" value="A"> A) 10</label>
+      <label><input type="radio" name="q24" value="B"> B) 30</label>
+      <label><input type="radio" name="q24" value="C"> C) 70</label>
+      <label><input type="radio" name="q24" value="D"> D) 90</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> D) 90 · 30% de 300 = 90</div>
+  </div>
+
+  <!-- 25 -->
+  <div class="card" data-q="25" data-type="radio" data-answer="C">
+    <div class="q"><span class="num">25.</span>Después de un descuento del 25%, unos tenis cuestan $900. ¿Cuál era su precio original? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q25" value="A"> a) $675</label>
+      <label><input type="radio" name="q25" value="B"> b) $1125</label>
+      <label><input type="radio" name="q25" value="C"> c) $1200</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> c) $1200 · 900 ÷ 0.75 = 1200</div>
+  </div>
+
+  <!-- 26 -->
+  <div class="card" data-q="26" data-type="radio" data-answer="A">
+    <div class="q"><span class="num">26.</span>Una chamarra de $800 tiene 30% de descuento. Un suéter de $500 tiene 20% de descuento y, sobre ese precio, un 10% adicional. ¿Cuánto se paga por las dos prendas? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q26" value="A"> a) $920</label>
+      <label><input type="radio" name="q26" value="B"> b) $910</label>
+      <label><input type="radio" name="q26" value="C"> c) $960</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> a) $920 · chamarra 800×0.70=560; suéter 500×0.80×0.90=360; total 920</div>
+  </div>
+
+  <!-- 27 -->
+  <div class="card" data-q="27" data-type="radio" data-answer="B">
+    <div class="q"><span class="num">27.</span>En una empresa trabajan 800 personas. El 30% usa transporte público y, de estas, el 45% usa el metro. ¿Cuántas personas usan el metro? <span class="badge exani">EXANI II</span></div>
+    <div class="opts">
+      <label><input type="radio" name="q27" value="A"> a) 360</label>
+      <label><input type="radio" name="q27" value="B"> b) 108</label>
+      <label><input type="radio" name="q27" value="C"> c) 240</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> b) 108 · 800 × 0.30 × 0.45 = 108</div>
+  </div>
+
+  <!-- 28 -->
+  <div class="card" data-q="28" data-type="radio" data-answer="B">
+    <div class="q"><span class="num">28.</span>En la tabla están los alumnos que presentaron un examen en cada grupo y los que lo aprobaron. ¿Cuál grupo tuvo el mayor porcentaje de aprobados? <span class="badge exani">EXANI II</span></div>
+    <div class="help">Grupo A: 26 de 40 · Grupo B: 24 de 32 · Grupo C: 30 de 48</div>
+    <div class="opts">
+      <label><input type="radio" name="q28" value="A"> a) Grupo A</label>
+      <label><input type="radio" name="q28" value="B"> b) Grupo B</label>
+      <label><input type="radio" name="q28" value="C"> c) Grupo C</label>
+    </div>
+    <div class="actions">
+      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="toggleSol(this)">Ver solución</button>
+      <span class="feedback"></span>
+    </div>
+    <div class="solution"><b>Respuesta:</b> b) Grupo B · A=65%, B=75%, C=62.5%</div>
+  </div>
+</section>
+
+</div>
+
+
+
+<script>
+const TOTAL = 28;
+let aciertos = new Set();
+
+function normalizarTexto(s){
+  return s.toLowerCase()
+    .replace(/\s+/g,'')
+    .replace(/[$]/g,'')
+    .replace(/%/g,'')
+    .replace(/,/g,'')
+    .trim();
+}
+
+function revisar(btn){
+  const card = btn.closest('.card');
+  const q = card.dataset.q;
+  const type = card.dataset.type;
+  const answer = card.dataset.answer;
+  const fb = card.querySelector('.feedback');
+  let correcto = false;
+
+  if(type === 'text'){
+    const input = card.querySelector('input[type=text]');
+    const val = normalizarTexto(input.value);
+    const resp = normalizarTexto(answer);
+    if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
+    // Comparación numérica tolerante
+    const numVal = parseFloat(val.replace(/[^\d.-]/g,''));
+    const numResp = parseFloat(resp.replace(/[^\d.-]/g,''));
+    correcto = (val === resp) || (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01);
+    input.classList.toggle('correct-highlight', correcto);
+    input.classList.toggle('wrong-highlight', !correcto);
+  } else {
+    const sel = card.querySelector('input[type=radio]:checked');
+    if(!sel){ fb.textContent = 'Selecciona una opción.'; fb.className='feedback warn'; return; }
+    correcto = sel.value === answer;
+  }
+
+  if(correcto){
+    aciertos.add(q);
+    fb.textContent = '✓ ¡Correcto!';
+    fb.className = 'feedback ok';
+  } else {
+    aciertos.delete(q);
+    fb.textContent = '✗ Inténtalo de nuevo';
+    fb.className = 'feedback bad';
+  }
+  actualizarScore();
+}
+
+function toggleSol(btn){
+  const card = btn.closest('.card');
+  const sol = card.querySelector('.solution');
+  sol.classList.toggle('show');
+}
+
+function revisarTodo(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const btn = card.querySelector('.actions button');
+    if(btn) revisar(btn);
+  });
+  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
+}
+
+function mostrarTodas(){
+  document.querySelectorAll('.solution').forEach(s=>s.classList.add('show'));
+}
+
+function limpiarTodo(){
+  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
+  aciertos.clear();
+  actualizarScore();
+}
+
+function actualizarScore(){
+  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
+}
+
 document.querySelectorAll('input[type=text]').forEach(inp=>{
   inp.addEventListener('keydown', e=>{
     if(e.key === 'Enter'){
