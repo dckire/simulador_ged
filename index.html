@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Taller Preadmisión 2027 · Clase 1 · Jerarquía de operaciones (aleatorio)</title>
+<title>Taller Preadmisión 2027 · Práctica aleatoria</title>
 <style>
   :root{
     --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
@@ -19,12 +19,28 @@
   header{padding:28px 20px 10px; text-align:center}
   header h1{margin:0 0 6px; font-size:1.5rem}
   header p{margin:0; color:var(--muted); font-size:.95rem}
+
+  /* ===== PESTAÑAS ===== */
+  .tabs{
+    position:sticky; top:0; z-index:10;
+    background:rgba(15,23,42,.95); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+    padding:10px 16px;
+  }
+  .tabs button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:8px 16px; border-radius:10px; cursor:pointer; font-weight:600;
+    transition:.15s; font-size:.9rem;
+  }
+  .tabs button:hover{background:#31415c; border-color:var(--accent)}
+  .tabs button.active{background:var(--accent); color:#06263a; border-color:var(--accent)}
+
   .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
   .bar{
-    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
-    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
-    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
+    display:flex; gap:10px; flex-wrap:wrap;
     justify-content:center; align-items:center;
+    padding:10px 0 14px;
   }
   .bar button{
     background:var(--card2); color:var(--ink); border:1px solid var(--line);
@@ -92,9 +108,10 @@
     background:#0b2a1f; border:1px solid #166534; color:#86efac;
     border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
   }
-  code{background:#0b1526; padding:1px 5px; border-radius:5px; font-size:.9em}
+  .pane{display:none}
+  .pane.active{display:block}
   @media print{
-    .bar, .actions, footer{display:none!important}
+    .bar, .actions, footer, .tabs{display:none!important}
     .solution{display:block!important; border-style:solid}
     body{background:#fff; color:#000}
     .card{border-color:#ccc}
@@ -104,699 +121,97 @@
 <body>
 
 <header>
-  <h1>Taller Preadmisión 2027 · Clase 1</h1>
-  <p>Paréntesis y jerarquía de operaciones · <b>Ejercicios aleatorios</b></p>
+  <h1>Taller Preadmisión 2027</h1>
+  <p>Práctica aleatoria · 4 clases · 28 ejercicios cada una</p>
 </header>
 
-<div class="bar">
-  <span class="score" id="score">Aciertos: 0 / 28</span>
-  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
-  <button onclick="mostrarTodas()">Mostrar respuestas</button>
-  <button onclick="limpiarTodo()">Limpiar</button>
-  <button onclick="generarTodo()">🔄 Nuevos ejercicios</button>
-  <button onclick="window.print()">Imprimir</button>
+<div class="tabs">
+  <button class="active" onclick="cambiarClase(1, this)">Clase 1 · Jerarquía</button>
+  <button onclick="cambiarClase(2, this)">Clase 2 · Múltiplos</button>
+  <button onclick="cambiarClase(3, this)">Clase 3 · Razones</button>
+  <button onclick="cambiarClase(4, this)">Clase 4 · Porcentajes</button>
 </div>
 
 <div class="wrap">
-  <div class="note">✅ Cada vez que recargues la página o pulses <b>🔄 Nuevos ejercicios</b>, las operaciones cambian.</div>
 
-  <section>
-    <h2>Práctica directa · 1 a 20</h2>
-    <div id="practica"></div>
-  </section>
-
-  <section>
-    <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
-    <div id="examen"></div>
-  </section>
-</div>
-
-
-
-<script>
-/* ============ UTILIDADES ============ */
-const TOTAL = 28;
-let aciertos = new Set();
-let respuestas = {};
-
-function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
-function elegir(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-
-/* ============ GENERADORES PRÁCTICA DIRECTA ============ */
-function gDivisionMultiplicacion(){
-  // a ÷ b × c  (resultado entero)
-  const b = randInt(2,9), k = randInt(2,10), c = randInt(2,9);
-  const a = b*k;
-  return {
-    enunciado: `${a} ÷ ${b} × ${c}`,
-    tipo: 'text',
-    respuesta: String(k*c),
-    solucion: `${a} ÷ ${b} = ${k}; ${k} × ${c} = ${k*c}`
-  };
-}
-
-function gDivisionesSeguidas(){
-  // a ÷ b × c ÷ d (entero)
-  const b = randInt(2,9), d = randInt(2,9);
-  const k = randInt(2,8);
-  const a = b*k*d;
-  const c = randInt(2,5);
-  const res = k*c;
-  return {
-    enunciado: `${a} ÷ ${b} × ${c} ÷ ${d}`,
-    tipo: 'text',
-    respuesta: String(res),
-    solucion: `${a}÷${b}=${k*d}; ×${c}=${k*d*c}; ÷${d}=${res}`
-  };
-}
-
-function gSumaProductoDivision(){
-  // a × b + c ÷ d
-  const a = randInt(2,9), b = randInt(2,9), d = randInt(2,9), k = randInt(2,9);
-  const c = d*k;
-  return {
-    enunciado: `${a} × ${b} + ${c} ÷ ${d}`,
-    tipo: 'text',
-    respuesta: String(a*b + k),
-    solucion: `${a}×${b}=${a*b}; ${c}÷${d}=${k}; suma = ${a*b+k}`
-  };
-}
-
-function gParentesisSimple(){
-  // a(b + c) − d
-  const a = randInt(2,6), b = randInt(2,9), c = randInt(2,9), d = randInt(1,9);
-  return {
-    enunciado: `${a}(${b} + ${c}) − ${d}`,
-    tipo: 'text',
-    respuesta: String(a*(b+c) - d),
-    solucion: `${a}×${b+c}=${a*(b+c)}; −${d} = ${a*(b+c)-d}`
-  };
-}
-
-function gPotenciaResta(){
-  // a − b² + c
-  const a = randInt(15,30), b = randInt(2,5), c = randInt(1,10);
-  return {
-    enunciado: `${a} − ${b}² + ${c}`,
-    tipo: 'text',
-    respuesta: String(a - b*b + c),
-    solucion: `${a} − ${b*b} + ${c} = ${a - b*b + c}`
-  };
-}
-
-function gSumaMultiplicacion(){
-  // a + b × c
-  const a = randInt(1,15), b = randInt(2,9), c = randInt(2,9);
-  return {
-    enunciado: `${a} + ${b} × ${c}`,
-    tipo: 'text',
-    respuesta: String(a + b*c),
-    solucion: `${b}×${c}=${b*c}; ${a}+${b*c}=${a+b*c}`
-  };
-}
-
-function gPotenciaProducto(){
-  // a + b² × c − d
-  const a = randInt(10,25), b = randInt(2,4), c = randInt(2,4), d = randInt(1,8);
-  return {
-    enunciado: `${a} + ${b}² × ${c} − ${d}`,
-    tipo: 'text',
-    respuesta: String(a + b*b*c - d),
-    solucion: `${b}²=${b*b}; ${b*b}×${c}=${b*b*c}; ${a}+${b*b*c}−${d}=${a+b*b*c-d}`
-  };
-}
-
-function gParentesisResta(){
-  // a + b(c − d) − e
-  const a = randInt(1,10), b = randInt(2,5), c = randInt(5,9), d = randInt(1,4), e = randInt(1,5);
-  return {
-    enunciado: `${a} + ${b}(${c} − ${d}) − ${e}`,
-    tipo: 'text',
-    respuesta: String(a + b*(c-d) - e),
-    solucion: `(${c}−${d})=${c-d}; ${b}×${c-d}=${b*(c-d)}; ${a}+${b*(c-d)}−${e}=${a+b*(c-d)-e}`
-  };
-}
-
-function gCorchetes(){
-  // a[b + c(d − e)]
-  const a = randInt(2,4), b = randInt(1,5), c = randInt(2,5), d = randInt(5,9), e = randInt(1,3);
-  const dentro = b + c*(d-e);
-  return {
-    enunciado: `${a}[${b} + ${c}(${d} − ${e})]`,
-    tipo: 'text',
-    respuesta: String(a*dentro),
-    solucion: `(${d}−${e})=${d-e}; ${c}×${d-e}=${c*(d-e)}; ${b}+${c*(d-e)}=${dentro}; ${a}×${dentro}=${a*dentro}`
-  };
-}
-
-function gPotenciasSuma(){
-  // a³ + b² × c
-  const a = randInt(2,4), b = randInt(2,4), c = randInt(2,5);
-  return {
-    enunciado: `${a}³ + ${b}² × ${c}`,
-    tipo: 'text',
-    respuesta: String(a*a*a + b*b*c),
-    solucion: `${a}³=${a*a*a}; ${b}²=${b*b}; ${b*b}×${c}=${b*b*c}; suma=${a*a*a+b*b*c}`
-  };
-}
-
-function gDiferenciaCuadrados(){
-  // (a+b)² − c²
-  const a = randInt(2,6), b = randInt(2,6), c = randInt(5,12);
-  return {
-    enunciado: `(${a} + ${b})² − ${c}²`,
-    tipo: 'text',
-    respuesta: String((a+b)*(a+b) - c*c),
-    solucion: `(${a+b})²=${(a+b)*(a+b)}; ${c}²=${c*c}; diferencia=${(a+b)*(a+b)-c*c}`
-  };
-}
-
-function gOperacionesMixtas(){
-  // a ÷ b + c × d − e
-  const b = randInt(2,9), k = randInt(2,9), c = randInt(2,9), d = randInt(2,9), e = randInt(1,9);
-  const a = b*k;
-  return {
-    enunciado: `${a} ÷ ${b} + ${c} × ${d} − ${e}`,
-    tipo: 'text',
-    respuesta: String(k + c*d - e),
-    solucion: `${a}÷${b}=${k}; ${c}×${d}=${c*d}; ${k}+${c*d}−${e}=${k+c*d-e}`
-  };
-}
-
-function gCuadradoSuma(){
-  // a² + b × c
-  const a = randInt(3,9), b = randInt(2,9), c = randInt(2,9);
-  return {
-    enunciado: `${a}² + ${b} × ${c}`,
-    tipo: 'text',
-    respuesta: String(a*a + b*c),
-    solucion: `${a}²=${a*a}; ${b}×${c}=${b*c}; suma=${a*a+b*c}`
-  };
-}
-
-function gRaizSuma(){
-  // √(a²) + b − c
-  const a = randInt(2,10), b = randInt(2,10), c = randInt(1,8);
-  return {
-    enunciado: `√${a*a} + ${b} − ${c}`,
-    tipo: 'text',
-    respuesta: String(a + b - c),
-    solucion: `√${a*a}=${a}; ${a}+${b}−${c}=${a+b-c}`
-  };
-}
-
-function gSumaResta(){
-  // a − b + c − d
-  const a = randInt(10,20), b = randInt(1,8), c = randInt(1,8), d = randInt(1,8);
-  return {
-    enunciado: `${a} − ${b} + ${c} − ${d}`,
-    tipo: 'text',
-    respuesta: String(a - b + c - d),
-    solucion: `${a}−${b}=${a-b}; +${c}=${a-b+c}; −${d}=${a-b+c-d}`
-  };
-}
-
-function gCuboDivision(){
-  // a³ − b ÷ c
-  const a = randInt(2,4), c = randInt(2,5), k = randInt(2,6);
-  const b = c*k;
-  return {
-    enunciado: `${a}³ − ${b} ÷ ${c}`,
-    tipo: 'text',
-    respuesta: String(a*a*a - k),
-    solucion: `${a}³=${a*a*a}; ${b}÷${c}=${k}; diferencia=${a*a*a-k}`
-  };
-}
-
-function gParentesisDoble(){
-  // a + b(c − d) + e
-  const a = randInt(1,10), b = randInt(2,5), c = randInt(5,9), d = randInt(2,4), e = randInt(0,5);
-  return {
-    enunciado: `${a} + ${b}(${c} − ${d}) + ${e}`,
-    tipo: 'text',
-    respuesta: String(a + b*(c-d) + e),
-    solucion: `(${c}−${d})=${c-d}; ${b}×${c-d}=${b*(c-d)}; ${a}+${b*(c-d)}+${e}=${a+b*(c-d)+e}`
-  };
-}
-
-function gCuadradoRestaProducto(){
-  // a² − b × c + d
-  const a = randInt(3,8), b = randInt(2,9), c = randInt(2,9), d = randInt(0,10);
-  return {
-    enunciado: `${a}² − ${b} × ${c} + ${d}`,
-    tipo: 'text',
-    respuesta: String(a*a - b*c + d),
-    solucion: `${a}²=${a*a}; ${b}×${c}=${b*c}; ${a*a}−${b*c}+${d}=${a*a-b*c+d}`
-  };
-}
-
-function gCuadradoParentesis(){
-  // (a+b)² + c × d
-  const a = randInt(2,6), b = randInt(2,6), c = randInt(2,9), d = randInt(2,9);
-  return {
-    enunciado: `(${a} + ${b})² + ${c} × ${d}`,
-    tipo: 'text',
-    respuesta: String((a+b)*(a+b) + c*d),
-    solucion: `(${a+b})²=${(a+b)*(a+b)}; ${c}×${d}=${c*d}; suma=${(a+b)*(a+b)+c*d}`
-  };
-}
-
-function gProductoRestaSuma(){
-  // a × b − c + d
-  const a = randInt(2,9), b = randInt(2,9), c = randInt(1,10), d = randInt(1,10);
-  return {
-    enunciado: `${a} × ${b} − ${c} + ${d}`,
-    tipo: 'text',
-    respuesta: String(a*b - c + d),
-    solucion: `${a}×${b}=${a*b}; ${a*b}−${c}+${d}=${a*b-c+d}`
-  };
-}
-
-/* ============ GENERADORES TIPO EXAMEN ============ */
-function gPAA_DivisionParentesis(){
-  // a ÷ b(c − d) + e
-  const b = randInt(2,9), k = randInt(2,9), c = randInt(5,12), d = randInt(1,4), e = randInt(1,10);
-  const a = b*k;
-  const res = k*(c-d) + e;
-  const correcta = String(res);
-  const distractores = [String(res+7), String(res-7), String(k + (c-d) + e)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es el resultado de ${a} ÷ ${b}(${c} − ${d}) + ${e}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}÷${b}=${k}; ${k}×${c-d}=${k*(c-d)}; +${e}=${res}`
-  };
-}
-
-function gPAA_CuboRaiz(){
-  // a³ ÷ √(b²) + c(d ÷ e)
-  const a = randInt(2,4), b = randInt(2,8), c = randInt(2,5), e = randInt(2,5), k = randInt(2,8);
-  const d = e*k;
-  const res = (a*a*a)/b + c*k;
-  const correcta = String(res);
-  const distractores = [String(res+5), String(res-5), String(a*a*a + c*k)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Resuelve: ${a}³ ÷ √${b*b} + ${c}(${d} ÷ ${e})`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}³=${a*a*a}; √${b*b}=${b}; ${a*a*a}÷${b}=${(a*a*a)/b}; ${c}×${k}=${c*k}; total=${res}`
-  };
-}
-
-function gPAA_CuboRaiz2(){
-  // a³ ÷ √(b²) + c(d ÷ e)
-  const a = randInt(2,4), b = randInt(2,8), c = randInt(2,5), e = randInt(2,5), k = randInt(2,8);
-  const d = e*k;
-  const res = (a*a*a)/b + c*k;
-  const correcta = String(res);
-  const distractores = [String(res+5), String(res-5), String(a*a*a + c*k)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Resuelve: ${a}³ ÷ √${b*b} + ${c}(${d} ÷ ${e})`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}³=${a*a*a}; √${b*b}=${b}; ${a*a*a}÷${b}=${(a*a*a)/b}; ${c}×${k}=${c*k}; total=${res}`
-  };
-}
-
-function gEXANI_SumaCubo(){
-  // a + b³ × c − d ÷ e
-  const b = randInt(2,3), c = randInt(2,4), e = randInt(2,5), k = randInt(1,6);
-  const d = e*k, a = randInt(3,10);
-  const res = a + b*b*b*c - k;
-  const correcta = String(res);
-  const distractores = [String(res+4), String(res-4), String(a + b*b*b - k)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es el resultado de ${a} + ${b}³ × ${c} − ${d} ÷ ${e}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${b}³=${b*b*b}; ×${c}=${b*b*b*c}; ${d}÷${e}=${k}; ${a}+${b*b*b*c}−${k}=${res}`
-  };
-}
-
-function gEXANI_ParentesisCuadrado(){
-  // a × (√b − c)² + d
-  const b = randInt(2,10), c = randInt(1,5), a = randInt(2,4), d = randInt(2,10);
-  const res = a*Math.pow(b-c,2) + d;
-  const correcta = String(res);
-  const distractores = [String(res+6), String(res-6), String(a*(b-c) + d)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es el resultado de ${a} × (√${b*b} − ${c})² + ${d}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `√${b*b}=${b}; (${b}−${c})²=${Math.pow(b-c,2)}; ${a}×${Math.pow(b-c,2)}=${a*Math.pow(b-c,2)}; +${d}=${res}`
-  };
-}
-
-function gEXANI_CualDa30(){
-  const a = randInt(2,8), b = randInt(2,8), c = randInt(2,8);
-  const objetivo = 30;
-  // Generar 3 opciones, una correcta
-  const opciones = [];
-  let correctaIdx = 0;
-  for(let i=0;i<3;i++){
-    let expr, res;
-    if(i===0){
-      expr = `(${a} + ${b}) × ${c}`;
-      res = (a+b)*c;
-    } else if(i===1){
-      expr = `${a} + ${b} × ${c}`;
-      res = a + b*c;
-    } else {
-      expr = `${a} × ${b} + ${c}`;
-      res = a*b + c;
-    }
-    opciones.push({expr, res});
-    if(res === objetivo) correctaIdx = i;
-  }
-  // Ajustar para que al menos una dé 30
-  if(!opciones.some(o=>o.res===objetivo)){
-    opciones[0] = {expr: `(6 + 4) × 3`, res: 30};
-    correctaIdx = 0;
-  }
-  const correcta = opciones[correctaIdx].expr;
-  const opcionesTexto = opciones.map(o=>o.expr);
-  return {
-    enunciado: `¿En cuál de las siguientes expresiones el resultado es 30?`,
-    tipo: 'radio',
-    opciones: opcionesTexto,
-    respuesta: correcta,
-    solucion: opciones.map(o=>`${o.expr} = ${o.res}`).join(' · ')
-  };
-}
-
-function gEXANI_Corchetes(){
-  // a − [b + c × (d − e)]
-  const b = randInt(5,10), c = randInt(2,5), d = randInt(5,10), e = randInt(1,4), a = randInt(40,60);
-  const res = a - (b + c*(d-e));
-  const correcta = String(res);
-  const distractores = [String(res+5), String(res-5), String(a - b + c*(d-e))];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es el resultado de ${a} − [${b} + ${c} × (${d} − ${e})]?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `(${d}−${e})=${d-e}; ${c}×${d-e}=${c*(d-e)}; ${b}+${c*(d-e)}=${b+c*(d-e)}; ${a}−${b+c*(d-e)}=${res}`
-  };
-}
-
-/* ============ RENDER ============ */
-function renderCard(q, data){
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.dataset.q = q;
-  card.dataset.type = data.tipo;
-
-  let opcionesHTML = '';
-  if(data.tipo === 'radio'){
-    opcionesHTML = `<div class="opts">${
-      data.opciones.map(op=>`<label><input type="radio" name="q${q}" value="${op}"> ${op}</label>`).join('')
-    }</div>`;
-  } else {
-    opcionesHTML = `<input type="text" placeholder="Resultado">`;
-  }
-
-  card.innerHTML = `
-    <div class="q"><span class="num">${q}.</span>${data.enunciado}</div>
-    ${opcionesHTML}
-    <div class="actions">
-      <button onclick="revisar(this)">Revisar</button>
-      <button onclick="toggleSol(this)">Ver solución</button>
-      <span class="feedback"></span>
+  <!-- ===== CLASE 1 ===== -->
+  <div class="pane active" id="pane1">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, las operaciones cambian.</div>
+    <div class="bar">
+      <span class="score" id="score1">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(1)">Revisar todo</button>
+      <button onclick="mostrarTodas(1)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(1)">Limpiar</button>
+      <button onclick="generarTodo(1)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
     </div>
-    <div class="solution"><b>Respuesta:</b> ${data.respuesta}<br>${data.solucion}</div>
-  `;
-  respuestas[q] = data;
-  return card;
-}
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica1"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen1"></div></section>
+  </div>
 
-function renderPractica(){
-  const cont = document.getElementById('practica');
-  cont.innerHTML = '';
-  const generadores = [
-    gDivisionMultiplicacion, gDivisionesSeguidas, gSumaProductoDivision,
-    gParentesisSimple, gPotenciaResta, gSumaMultiplicacion,
-    gPotenciaProducto, gParentesisResta, gCorchetes, gPotenciasSuma,
-    gDiferenciaCuadrados, gOperacionesMixtas, gCuadradoSuma, gRaizSuma,
-    gSumaResta, gCuboDivision, gParentesisDoble, gCuadradoRestaProducto,
-    gCuadradoParentesis, gProductoRestaSuma
-  ];
-  generadores.forEach((gen, i)=> cont.appendChild(renderCard(i+1, gen())));
-}
+  <!-- ===== CLASE 2 ===== -->
+  <div class="pane" id="pane2">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score2">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(2)">Revisar todo</button>
+      <button onclick="mostrarTodas(2)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(2)">Limpiar</button>
+      <button onclick="generarTodo(2)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica2"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen2"></div></section>
+  </div>
 
-function renderExamen(){
-  const cont = document.getElementById('examen');
-  cont.innerHTML = '';
-  const generadores = [
-    {gen: gPAA_DivisionParentesis, badge: 'PAA'},
-    {gen: gPAA_DivisionParentesis, badge: 'PAA'},
-    {gen: gPAA_CuboRaiz, badge: 'PAA'},
-    {gen: gPAA_CuboRaiz2, badge: 'PAA'},
-    {gen: gEXANI_SumaCubo, badge: 'EXANI II'},
-    {gen: gEXANI_ParentesisCuadrado, badge: 'EXANI II'},
-    {gen: gEXANI_CualDa30, badge: 'EXANI II'},
-    {gen: gEXANI_Corchetes, badge: 'EXANI II'}
-  ];
-  generadores.forEach((g, i)=>{
-    const q = 21 + i;
-    const card = renderCard(q, g.gen());
-    const qDiv = card.querySelector('.q');
-    const badge = document.createElement('span');
-    badge.className = 'badge' + (g.badge === 'EXANI II' ? ' exani' : '');
-    badge.textContent = g.badge;
-    qDiv.appendChild(badge);
-    cont.appendChild(card);
-  });
-}
+  <!-- ===== CLASE 3 ===== -->
+  <div class="pane" id="pane3">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score3">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(3)">Revisar todo</button>
+      <button onclick="mostrarTodas(3)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(3)">Limpiar</button>
+      <button onclick="generarTodo(3)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica3"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen3"></div></section>
+  </div>
 
-/* ============ VALIDACIÓN ============ */
-function normalizarTexto(s){
-  return String(s).toLowerCase().replace(/\s+/g,'').replace(/[$]/g,'').trim();
-}
+  <!-- ===== CLASE 4 ===== -->
+  <div class="pane" id="pane4">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los porcentajes y cantidades cambian.</div>
+    <div class="bar">
+      <span class="score" id="score4">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(4)">Revisar todo</button>
+      <button onclick="mostrarTodas(4)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(4)">Limpiar</button>
+      <button onclick="generarTodo(4)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica4"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen4"></div></section>
+  </div>
 
-function revisar(btn){
-  const card = btn.closest('.card');
-  const q = card.dataset.q;
-  const tipo = card.dataset.type;
-  const data = respuestas[q];
-  const fb = card.querySelector('.feedback');
-  let correcto = false;
-
-  if(tipo === 'text'){
-    const input = card.querySelector('input[type=text]');
-    const val = normalizarTexto(input.value);
-    const resp = normalizarTexto(data.respuesta);
-    if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
-    const numVal = parseFloat(val.replace(/[^\d.-]/g,''));
-    const numResp = parseFloat(resp.replace(/[^\d.-]/g,''));
-    correcto = (val === resp) || (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01);
-    input.classList.toggle('correct-highlight', correcto);
-    input.classList.toggle('wrong-highlight', !correcto);
-  } else {
-    const sel = card.querySelector('input[type=radio]:checked');
-    if(!sel){ fb.textContent = 'Selecciona una opción.'; fb.className='feedback warn'; return; }
-    correcto = sel.value === data.respuesta;
-  }
-
-  if(correcto){ aciertos.add(q); fb.textContent='✓ ¡Correcto!'; fb.className='feedback ok'; }
-  else { aciertos.delete(q); fb.textContent='✗ Inténtalo de nuevo'; fb.className='feedback bad'; }
-  actualizarScore();
-}
-
-function toggleSol(btn){ btn.closest('.card').querySelector('.solution').classList.toggle('show'); }
-
-function revisarTodo(){
-  document.querySelectorAll('.card').forEach(c=>revisar(c.querySelector('.actions button')));
-  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
-}
-
-function mostrarTodas(){ document.querySelectorAll('.solution').forEach(s=>s.classList.add('show')); }
-
-function limpiarTodo(){
-  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
-  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
-  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
-  aciertos.clear(); actualizarScore();
-}
-
-function actualizarScore(){
-  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
-}
-
-function generarTodo(){
-  respuestas = {};
-  aciertos.clear();
-  renderPractica();
-  renderExamen();
-  actualizarScore();
-  document.querySelectorAll('input[type=text]').forEach(inp=>{
-    inp.addEventListener('keydown', e=>{
-      if(e.key === 'Enter') revisar(inp.closest('.card').querySelector('.actions button'));
-    });
-  });
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-generarTodo();
-</script>
-</body>
-
-
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Taller Preadmisión 2027 · Clase 2 · Múltiplos y divisores (aleatorio)</title>
-<style>
-  :root{
-    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
-    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
-    --warn:#f59e0b; --line:#334155;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
-    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
-    line-height:1.5;
-  }
-  header{padding:28px 20px 10px; text-align:center}
-  header h1{margin:0 0 6px; font-size:1.5rem}
-  header p{margin:0; color:var(--muted); font-size:.95rem}
-  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
-  .bar{
-    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
-    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
-    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
-    justify-content:center; align-items:center;
-  }
-  .bar button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
-  }
-  .bar button:hover{background:#31415c; border-color:var(--accent)}
-  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
-  .bar button.primary:hover{filter:brightness(1.1)}
-  .score{
-    background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:8px 14px; font-weight:700; color:var(--accent);
-  }
-  section{margin-top:26px}
-  section h2{
-    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
-    text-transform:uppercase; border-left:4px solid var(--accent);
-    padding-left:10px; margin:0 0 12px;
-  }
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:16px 18px; margin-bottom:14px;
-  }
-  .q{font-weight:600; margin-bottom:8px}
-  .q .num{color:var(--accent); margin-right:6px}
-  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
-  input[type=text]{
-    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
-  }
-  input[type=text]:focus{outline:none; border-color:var(--accent)}
-  .opts{display:grid; gap:8px; margin-top:8px}
-  .opts label{
-    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
-    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
-    cursor:pointer; transition:.15s;
-  }
-  .opts label:hover{border-color:var(--accent)}
-  .opts input{accent-color:var(--accent); margin-top:3px}
-  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
-  .actions button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
-  }
-  .actions button:hover{border-color:var(--accent)}
-  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
-  .feedback.ok{color:var(--ok)}
-  .feedback.bad{color:var(--bad)}
-  .feedback.warn{color:var(--warn)}
-  .solution{
-    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
-    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
-  }
-  .solution.show{display:block}
-  .solution b{color:var(--accent)}
-  .badge{
-    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
-    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
-    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
-  }
-  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
-  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
-  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
-  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
-  .note{
-    background:#0b2a1f; border:1px solid #166534; color:#86efac;
-    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
-  }
-  code{background:#0b1526; padding:1px 5px; border-radius:5px; font-size:.9em}
-  @media print{
-    .bar, .actions, footer{display:none!important}
-    .solution{display:block!important; border-style:solid}
-    body{background:#fff; color:#000}
-    .card{border-color:#ccc}
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>Taller Preadmisión 2027 · Clase 2</h1>
-  <p>Múltiplos, divisores y descomposición prima · <b>Ejercicios aleatorios</b></p>
-</header>
-
-<div class="bar">
-  <span class="score" id="score">Aciertos: 0 / 28</span>
-  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
-  <button onclick="mostrarTodas()">Mostrar respuestas</button>
-  <button onclick="limpiarTodo()">Limpiar</button>
-  <button onclick="generarTodo()">🔄 Nuevos ejercicios</button>
-  <button onclick="window.print()">Imprimir</button>
 </div>
 
-<div class="wrap">
-  <div class="note">✅ Cada vez que recargues la página o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
-
-  <section>
-    <h2>Práctica directa · 1 a 20</h2>
-    <div id="practica"></div>
-  </section>
-
-  <section>
-    <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
-    <div id="examen"></div>
-  </section>
-</div>
-
-
+<footer>
+  Taller Preadmisión 2027 · Práctica aleatoria<br>
+  Basado en el material del Prof. Luis Conchas · luisconchas.com/preadmision-2027
+</footer>
 
 <script>
-/* ============ UTILIDADES ============ */
+/* ===== ESTADO GLOBAL ===== */
 const TOTAL = 28;
-let aciertos = new Set();
-let respuestas = {};
+const estado = {
+  1: {aciertos:new Set(), respuestas:{}},
+  2: {aciertos:new Set(), respuestas:{}},
+  3: {aciertos:new Set(), respuestas:{}},
+  4: {aciertos:new Set(), respuestas:{}}
+};
 
+/* ===== UTILIDADES ===== */
 function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
 function elegir(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
 function shuffle(arr){
@@ -804,6 +219,9 @@ function shuffle(arr){
   for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
+function mcd(a,b){ return b === 0 ? a : mcd(b, a % b); }
+function simplificar(a,b){ const d = mcd(a,b); return [a/d, b/d]; }
+function fmt(n){ return Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/,''); }
 function esPrimo(n){
   if(n<2) return false;
   for(let i=2;i<=Math.sqrt(n);i++) if(n%i===0) return false;
@@ -829,213 +247,16 @@ function fmtFactor(n){
   return Object.entries(conteo).map(([p,e])=> e===1?p:`${p}<sup>${e}</sup>`).join(' × ');
 }
 
-/* ============ GENERADORES PRÁCTICA DIRECTA ============ */
-function gDivisores(){
-  const n = randInt(12,120);
-  const d = divisores(n);
-  return {
-    enunciado: `Escribe todos los divisores de ${n}.`,
-    tipo: 'text',
-    respuesta: d.join(','),
-    solucion: `Divisores: ${d.join(', ')}`
-  };
+/* ===== PESTAÑAS ===== */
+function cambiarClase(n, btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pane'+n).classList.add('active');
+  btn.classList.add('active');
 }
 
-function gMultiplos(){
-  const n = randInt(2,12), cant = randInt(5,10);
-  const m = Array.from({length:cant},(_,i)=> n*(i+1));
-  return {
-    enunciado: `Escribe los primeros ${cant} múltiplos de ${n}, sin contar el 0.`,
-    tipo: 'text',
-    respuesta: m.join(','),
-    solucion: m.join(', ')
-  };
-}
-
-function gMultiplosDecimal(){
-  const n = elegir([1.5, 2.5, 3.5, 0.5]);
-  const cant = randInt(5,8);
-  const m = Array.from({length:cant},(_,i)=> (n*(i+1)).toFixed(1).replace(/\.0$/,''));
-  return {
-    enunciado: `Escribe los primeros ${cant} múltiplos de ${n}, sin contar el 0.`,
-    tipo: 'text',
-    respuesta: m.join(','),
-    solucion: m.join(', ')
-  };
-}
-
-function gMultiplosConCero(){
-  const n = randInt(2,9), cant = randInt(6,10);
-  const m = Array.from({length:cant},(_,i)=> n*i);
-  return {
-    enunciado: `Escribe los primeros ${cant} múltiplos de ${n}, <b>incluyendo el 0</b>.`,
-    tipo: 'text',
-    respuesta: m.join(','),
-    solucion: m.join(', ')
-  };
-}
-
-function gDescomposicion(){
-  const n = randInt(12,200);
-  return {
-    enunciado: `¿Cuál es la descomposición prima de ${n}?`,
-    tipo: 'text',
-    respuesta: factorizar(n),
-    solucion: `${n} = ${fmtFactor(n)}`
-  };
-}
-
-function gDeQueNumero(){
-  const p = elegir([2,3,5,7]);
-  const e = randInt(1,3);
-  const q = elegir([2,3,5,7,11]);
-  const n = Math.pow(p,e)*q;
-  const correcta = String(n);
-  const distractores = [String(n*p), String(n/q), String(n+p), String(n+1)];
-  const opciones = shuffle([correcta, ...distractores.slice(0,3)]);
-  return {
-    enunciado: `¿De qué número es la descomposición prima ${p}<sup>${e}</sup> × ${q}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${p}^${e} × ${q} = ${n}`
-  };
-}
-
-function gDivisible(){
-  const base = randInt(10,90);
-  const div = elegir([2,3,4,5,6,8,9,10]);
-  const correctos = [];
-  for(let d=0;d<=9;d++){ if(Number(`${base}${d}`) % div === 0) correctos.push(d); }
-  return {
-    enunciado: `¿Qué dígitos puedes colocar en <b>${base}_</b> para que el número sea divisible entre ${div}?`,
-    tipo: 'text',
-    respuesta: correctos.join(','),
-    solucion: `Dígitos: ${correctos.join(', ')}`
-  };
-}
-
-/* ============ GENERADORES TIPO EXAMEN ============ */
-function gPAA_Factorizacion(){
-  // Producto de 3 primos pequeños
-  const primos = [3,5,7,11,13,17,19];
-  const a = elegir(primos), b = elegir(primos), c = elegir(primos);
-  const n = a*b*c;
-  const correcta = `${a} × ${b} × ${c}`;
-  const distractores = [
-    `${a} × ${b} × ${c+2}`,
-    `${a} × ${b+2} × ${c}`,
-    `${a+2} × ${b} × ${c}`
-  ];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es la factorización prima de ${n}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${n} = ${a} × ${b} × ${c}`
-  };
-}
-
-function gPAA_Multiplo9(){
-  const x = randInt(3,20), z = 9*x;
-  const opciones = [z, 9*(x+1), 9*(x+2), z+1];
-  const correcta = String(opciones[0]);
-  const mezcla = shuffle(opciones.map(String));
-  return {
-    enunciado: `Si x es un entero positivo y z = 9x, ¿cuál opción NO es un posible valor de z?`,
-    tipo: 'radio',
-    opciones: mezcla,
-    respuesta: correcta,
-    solucion: `Todos los múltiplos de 9 son válidos. El que no lo sea, no es posible.`
-  };
-}
-
-function gPAA_Divisible9(){
-  const base = randInt(100,900);
-  const suma = String(base).split('').reduce((a,b)=>a+Number(b),0);
-  const faltante = (9 - (suma % 9)) % 9;
-  const correcta = String(faltante);
-  const distractores = [faltante+1, faltante+2, faltante+3].map(d=>String((d+10)%10));
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Qué dígito se debe colocar en <b>${base}_</b> para que sea divisible entre 9?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `Suma de dígitos = ${suma}. Falta ${faltante} para llegar a múltiplo de 9.`
-  };
-}
-
-function gPAA_Multiplo8y15(){
-  const mcm = 120; // mcm(8,15)
-  const k = randInt(2,5);
-  const correcta = String(mcm*k);
-  const distractores = [mcm*k+1, mcm*k-5, mcm*k+10].map(String);
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál de los siguientes números es múltiplo de 8 y de 15?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `mcm(8,15)=120. ${correcta} = 120 × ${k}`
-  };
-}
-
-function gEXANI_Descomposicion(){
-  const n = randInt(100,300);
-  const correcta = fmtFactor(n).replace(/<sup>/g,'^').replace(/<\/sup>/g,'');
-  // Generar distractores plausibles
-  const distractores = [
-    `${n} × 1`,
-    factorizar(n+2),
-    factorizar(n+4)
-  ];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuál es la descomposición en factores primos de ${n}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${n} = ${fmtFactor(n)}`
-  };
-}
-
-function gEXANI_Divisores(){
-  const n = randInt(12,100);
-  const d = divisores(n).length;
-  const correcta = String(d);
-  const distractores = [String(d+2), String(d-2), String(d*2)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `¿Cuántos divisores tiene el número ${n}?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `Divisores de ${n}: ${divisores(n).join(', ')} (total ${d})`
-  };
-}
-
-function gEXANI_Primo(){
-  const rango = randInt(20,100);
-  const primos = [];
-  for(let i=2;i<=rango;i++) if(esPrimo(i)) primos.push(i);
-  const correcta = String(elegir(primos));
-  const compuestos = [];
-  for(let i=4;i<=rango;i++) if(!esPrimo(i)) compuestos.push(i);
-  const distractores = shuffle(compuestos).slice(0,2).map(String);
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `De los siguientes números, ¿cuál es primo?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `El primo es ${correcta}. Los demás son compuestos.`
-  };
-}
-
-/* ============ RENDER ============ */
-function renderCard(q, data){
+/* ===== RENDER GENÉRICO ===== */
+function renderCard(n, q, data){
   const card = document.createElement('div');
   card.className = 'card';
   card.dataset.q = q;
@@ -1044,7 +265,7 @@ function renderCard(q, data){
   let opcionesHTML = '';
   if(data.tipo === 'radio'){
     opcionesHTML = `<div class="opts">${
-      data.opciones.map(op=>`<label><input type="radio" name="q${q}" value="${op}"> ${op}</label>`).join('')
+      data.opciones.map(op=>`<label><input type="radio" name="q${n}_${q}" value="${op}"> ${op}</label>`).join('')
     }</div>`;
   } else {
     opcionesHTML = `<input type="text" placeholder="Tu respuesta">`;
@@ -1054,58 +275,22 @@ function renderCard(q, data){
     <div class="q"><span class="num">${q}.</span>${data.enunciado}</div>
     ${opcionesHTML}
     <div class="actions">
-      <button onclick="revisar(this)">Revisar</button>
+      <button onclick="revisar(${n}, this)">Revisar</button>
       <button onclick="toggleSol(this)">Ver solución</button>
       <span class="feedback"></span>
     </div>
     <div class="solution"><b>Respuesta:</b> ${data.respuesta}<br>${data.solucion}</div>
   `;
-  respuestas[q] = data;
+  estado[n].respuestas[q] = data;
   return card;
 }
 
-function renderPractica(){
-  const cont = document.getElementById('practica');
-  cont.innerHTML = '';
-  const generadores = [
-    gDivisores, gDivisores, gDivisores, gDivisores,
-    gMultiplos, gMultiplos, gMultiplosDecimal, gMultiplosConCero,
-    gDescomposicion, gDescomposicion, gDescomposicion, gDescomposicion,
-    gDeQueNumero, gDeQueNumero, gDeQueNumero, gDeQueNumero,
-    gDivisible, gDivisible, gDivisible, gDivisible
-  ];
-  generadores.forEach((gen, i)=> cont.appendChild(renderCard(i+1, gen())));
-}
-
-function renderExamen(){
-  const cont = document.getElementById('examen');
-  cont.innerHTML = '';
-  const generadores = [
-    {gen: gPAA_Factorizacion, badge: 'PAA'},
-    {gen: gPAA_Multiplo9, badge: 'PAA'},
-    {gen: gPAA_Divisible9, badge: 'PAA'},
-    {gen: gPAA_Multiplo8y15, badge: 'PAA'},
-    {gen: gEXANI_Descomposicion, badge: 'EXANI II'},
-    {gen: gEXANI_Divisores, badge: 'EXANI II'},
-    {gen: gEXANI_Primo, badge: 'EXANI II'},
-    {gen: gEXANI_Primo, badge: 'EXANI II'}
-  ];
-  generadores.forEach((g, i)=>{
-    const q = 21 + i;
-    const card = renderCard(q, g.gen());
-    const qDiv = card.querySelector('.q');
-    const badge = document.createElement('span');
-    badge.className = 'badge' + (g.badge === 'EXANI II' ? ' exani' : '');
-    badge.textContent = g.badge;
-    qDiv.appendChild(badge);
-    cont.appendChild(card);
-  });
-}
-
-/* ============ VALIDACIÓN ============ */
+/* ===== VALIDACIÓN ===== */
 function normalizarTexto(s){
   return String(s).toLowerCase()
     .replace(/\s+/g,'')
+    .replace(/[$]/g,'')
+    .replace(/%/g,'')
     .replace(/[×x]/g,'*')
     .replace(/[·]/g,'*')
     .replace(/[²]/g,'^2')
@@ -1113,14 +298,19 @@ function normalizarTexto(s){
     .replace(/[,;]/g,',')
     .trim();
 }
-
+function normalizarRazon(s){
+  return s.toLowerCase().replace(/\s+/g,'').replace(/\s*a\s*/g,':').replace(/\//g,':').trim();
+}
+function extraerNumero(s){
+  const m = s.match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
 function compararListas(a,b){
   const na = normalizarTexto(a).split(',').filter(Boolean).sort((x,y)=>Number(x)-Number(y));
   const nb = normalizarTexto(b).split(',').filter(Boolean).sort((x,y)=>Number(x)-Number(y));
   if(na.length !== nb.length) return false;
   return na.every((v,i)=> v === nb[i]);
 }
-
 function compararExpresion(a,b){
   const na = normalizarTexto(a).replace(/\s/g,'');
   const nb = normalizarTexto(b).replace(/\s/g,'');
@@ -1132,11 +322,11 @@ function compararExpresion(a,b){
   }catch(e){ return false; }
 }
 
-function revisar(btn){
+function revisar(n, btn){
   const card = btn.closest('.card');
   const q = card.dataset.q;
   const tipo = card.dataset.type;
-  const data = respuestas[q];
+  const data = estado[n].respuestas[q];
   const fb = card.querySelector('.feedback');
   let correcto = false;
 
@@ -1144,593 +334,7 @@ function revisar(btn){
     const input = card.querySelector('input[type=text]');
     const val = input.value.trim();
     if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
-    if(data.respuesta.includes(',') && /^[\d\s.,]+$/.test(data.respuesta.replace(/\./g,''))){
-      correcto = compararListas(val, data.respuesta);
-    } else {
-      correcto = compararExpresion(val, data.respuesta);
-    }
-    input.classList.toggle('correct-highlight', correcto);
-    input.classList.toggle('wrong-highlight', !correcto);
-  } else {
-    const sel = card.querySelector('input[type=radio]:checked');
-    if(!sel){ fb.textContent = 'Selecciona una opción.'; fb.className='feedback warn'; return; }
-    correcto = sel.value === data.respuesta;
-  }
 
-  if(correcto){ aciertos.add(q); fb.textContent='✓ ¡Correcto!'; fb.className='feedback ok'; }
-  else { aciertos.delete(q); fb.textContent='✗ Inténtalo de nuevo'; fb.className='feedback bad'; }
-  actualizarScore();
-}
-
-function toggleSol(btn){ btn.closest('.card').querySelector('.solution').classList.toggle('show'); }
-
-function revisarTodo(){
-  document.querySelectorAll('.card').forEach(c=>revisar(c.querySelector('.actions button')));
-  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
-}
-
-function mostrarTodas(){ document.querySelectorAll('.solution').forEach(s=>s.classList.add('show')); }
-
-function limpiarTodo(){
-  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
-  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
-  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
-  aciertos.clear(); actualizarScore();
-}
-
-function actualizarScore(){
-  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
-}
-
-function generarTodo(){
-  respuestas = {};
-  aciertos.clear();
-  renderPractica();
-  renderExamen();
-  actualizarScore();
-  document.querySelectorAll('input[type=text]').forEach(inp=>{
-    inp.addEventListener('keydown', e=>{
-      if(e.key === 'Enter') revisar(inp.closest('.card').querySelector('.actions button'));
-    });
-  });
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-generarTodo();
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Taller Preadmisión 2027 · Clase 3 · Razones y proporciones (aleatorio)</title>
-<style>
-  :root{
-    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
-    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
-    --warn:#f59e0b; --line:#334155;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
-    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
-    line-height:1.5;
-  }
-  header{padding:28px 20px 10px; text-align:center}
-  header h1{margin:0 0 6px; font-size:1.5rem}
-  header p{margin:0; color:var(--muted); font-size:.95rem}
-  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
-  .bar{
-    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
-    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
-    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
-    justify-content:center; align-items:center;
-  }
-  .bar button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
-  }
-  .bar button:hover{background:#31415c; border-color:var(--accent)}
-  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
-  .bar button.primary:hover{filter:brightness(1.1)}
-  .score{
-    background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:8px 14px; font-weight:700; color:var(--accent);
-  }
-  section{margin-top:26px}
-  section h2{
-    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
-    text-transform:uppercase; border-left:4px solid var(--accent);
-    padding-left:10px; margin:0 0 12px;
-  }
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:16px 18px; margin-bottom:14px;
-  }
-  .q{font-weight:600; margin-bottom:8px}
-  .q .num{color:var(--accent); margin-right:6px}
-  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
-  input[type=text]{
-    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
-  }
-  input[type=text]:focus{outline:none; border-color:var(--accent)}
-  .opts{display:grid; gap:8px; margin-top:8px}
-  .opts label{
-    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
-    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
-    cursor:pointer; transition:.15s;
-  }
-  .opts label:hover{border-color:var(--accent)}
-  .opts input{accent-color:var(--accent); margin-top:3px}
-  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
-  .actions button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
-  }
-  .actions button:hover{border-color:var(--accent)}
-  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
-  .feedback.ok{color:var(--ok)}
-  .feedback.bad{color:var(--bad)}
-  .feedback.warn{color:var(--warn)}
-  .solution{
-    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
-    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
-  }
-  .solution.show{display:block}
-  .solution b{color:var(--accent)}
-  .badge{
-    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
-    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
-    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
-  }
-  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
-  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
-  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
-  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
-  .note{
-    background:#0b2a1f; border:1px solid #166534; color:#86efac;
-    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
-  }
-  code{background:#0b1526; padding:1px 5px; border-radius:5px; font-size:.9em}
-  @media print{
-    .bar, .actions, footer{display:none!important}
-    .solution{display:block!important; border-style:solid}
-    body{background:#fff; color:#000}
-    .card{border-color:#ccc}
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>Taller Preadmisión 2027 · Clase 3</h1>
-  <p>Razones y proporciones (directa e inversa) · <b>Ejercicios aleatorios</b></p>
-</header>
-
-<div class="bar">
-  <span class="score" id="score">Aciertos: 0 / 28</span>
-  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
-  <button onclick="mostrarTodas()">Mostrar respuestas</button>
-  <button onclick="limpiarTodo()">Limpiar</button>
-  <button onclick="generarTodo()">🔄 Nuevos ejercicios</button>
-  <button onclick="window.print()">Imprimir</button>
-</div>
-
-<div class="wrap">
-  <div class="note">✅ Cada vez que recargues la página o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
-
-  <section>
-    <h2>Práctica directa · 1 a 20</h2>
-    <div id="practica"></div>
-  </section>
-
-  <section>
-    <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
-    <div id="examen"></div>
-  </section>
-</div>
-
-
-<script>
-/* ============ UTILIDADES ============ */
-const TOTAL = 28;
-let aciertos = new Set();
-let respuestas = {};
-
-function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
-function elegir(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-function mcd(a,b){ return b === 0 ? a : mcd(b, a % b); }
-function simplificar(a,b){ const d = mcd(a,b); return [a/d, b/d]; }
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-
-/* ============ GENERADORES PRÁCTICA DIRECTA ============ */
-function gRazonSimple(){
-  const baseA = randInt(2,9), baseB = randInt(2,9);
-  const k = randInt(2,6);
-  const A = baseA*k, B = baseB*k;
-  const [sa,sb] = simplificar(A,B);
-  return {
-    enunciado: `En un salón hay ${A} sillas y ${B} mesas. ¿Cuál es la razón de sillas a mesas, simplificada?`,
-    tipo: 'text',
-    respuesta: `${sa}:${sb}`,
-    solucion: `${A}/${B} = ${sa}/${sb}`
-  };
-}
-
-function gRazonSimple2(){
-  const baseA = randInt(2,9), baseB = randInt(2,9);
-  const k = randInt(2,7);
-  const A = baseA*k, B = baseB*k;
-  const [sa,sb] = simplificar(A,B);
-  return {
-    enunciado: `En un corral hay ${A} patos y ${B} gansos. ¿Cuál es la razón de patos a gansos, simplificada?`,
-    tipo: 'text',
-    respuesta: `${sa}:${sb}`,
-    solucion: `${A}/${B} = ${sa}/${sb}`
-  };
-}
-
-function gRazonSimple3(){
-  const baseA = randInt(3,12), baseB = randInt(2,8);
-  const k = randInt(2,5);
-  const A = baseA*k, B = baseB*k;
-  const [sa,sb] = simplificar(A,B);
-  return {
-    enunciado: `En una huerta hay ${A} limones y ${B} naranjas. ¿Cuál es la razón de limones a naranjas, simplificada?`,
-    tipo: 'text',
-    respuesta: `${sa}:${sb}`,
-    solucion: `${A}/${B} = ${sa}/${sb}`
-  };
-}
-
-function gRazonSimple4(){
-  const baseA = randInt(1,5), baseB = randInt(5,15);
-  const k = randInt(2,6);
-  const A = baseA*k, B = baseB*k;
-  const [sa,sb] = simplificar(A,B);
-  return {
-    enunciado: `En una caja hay ${A} lápices y ${B} plumas. ¿Cuál es la razón de lápices a plumas, simplificada?`,
-    tipo: 'text',
-    respuesta: `${sa}:${sb}`,
-    solucion: `${A}/${B} = ${sa}/${sb}`
-  };
-}
-
-function gProporcionDirecta(){
-  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,6);
-  const A = a*k, C = b*k;
-  return {
-    enunciado: `En un florero, la razón de flores blancas a flores rojas es ${a}:${b}. Si hay ${A} flores blancas, ¿cuántas flores rojas hay?`,
-    tipo: 'text',
-    respuesta: String(C),
-    solucion: `${a}/${b} = ${A}/x → x = ${C}`
-  };
-}
-
-function gProporcionDirecta2(){
-  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,6);
-  const A = a*k, C = b*k;
-  return {
-    enunciado: `En una tienda, la razón de camisas a pantalones es ${a}:${b}. Si hay ${A} camisas, ¿cuántos pantalones hay?`,
-    tipo: 'text',
-    respuesta: String(C),
-    solucion: `${a}/${b} = ${A}/x → x = ${C}`
-  };
-}
-
-function gRepartoTotal(){
-  const a = randInt(1,5), b = randInt(2,7);
-  const total = (a+b) * randInt(4,10);
-  const parte = total * a / (a+b);
-  return {
-    enunciado: `En un club, por cada ${a} hombres hay ${b} mujeres. Si en total hay ${total} socios, ¿cuántos hombres hay?`,
-    tipo: 'text',
-    respuesta: String(parte),
-    solucion: `Razón ${a}:${b} → ${a}/${a+b} de ${total} = ${parte}`
-  };
-}
-
-function gRepartoTotal2(){
-  const a = randInt(2,6), b = randInt(3,8);
-  const total = (a+b) * randInt(4,10);
-  const parte = total * b / (a+b);
-  return {
-    enunciado: `En un puesto, por cada ${a} peras hay ${b} mangos. Si en total hay ${total} frutas, ¿cuántos mangos hay?`,
-    tipo: 'text',
-    respuesta: String(parte),
-    solucion: `${b}/${a+b} de ${total} = ${parte}`
-  };
-}
-
-function gDirectaSimple(){
-  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,8);
-  const A = a*k, C = b*k;
-  return {
-    enunciado: `Una fotocopiadora saca ${A} copias en ${a} minutos. ¿Cuántas copias saca en ${b} minutos?`,
-    tipo: 'text',
-    respuesta: String(C),
-    solucion: `${A}/${a} = x/${b} → x = ${C}`
-  };
-}
-
-function gDirectaKm(){
-  const km = randInt(10,30)*10, l = randInt(2,9), l2 = randInt(5,15);
-  const res = km * l2 / l;
-  return {
-    enunciado: `Un coche recorre ${km} km con ${l} litros de gasolina. ¿Cuántos kilómetros recorre con ${l2} litros?`,
-    tipo: 'text',
-    respuesta: String(res),
-    solucion: `${km}/${l} = x/${l2} → x = ${res}`
-  };
-}
-
-function gInversaVelocidad(){
-  const v1 = randInt(4,12)*10, v2 = randInt(5,15)*10;
-  const h1 = randInt(2,10);
-  const res = v1*h1/v2;
-  if(!Number.isInteger(res)) return gInversaVelocidad();
-  return {
-    enunciado: `A ${v1} km/h un viaje dura ${h1} horas. ¿Cuántas horas dura el mismo viaje a ${v2} km/h?`,
-    tipo: 'text',
-    respuesta: String(res),
-    solucion: `${v1}×${h1} = ${v2}×x → x = ${res}`
-  };
-}
-
-function gInversaObreros(){
-  const a = randInt(2,8), b = randInt(3,10), d1 = randInt(3,12);
-  const res = a*d1/b;
-  if(!Number.isInteger(res)) return gInversaObreros();
-  return {
-    enunciado: `Si ${a} obreros hacen una obra en ${d1} días, ¿cuántos días tardarán ${b} obreros?`,
-    tipo: 'text',
-    respuesta: String(res),
-    solucion: `${a}×${d1} = ${b}×x → x = ${res}`
-  };
-}
-
-function gInversaLlaves(){
-  const a = randInt(2,8), b = randInt(3,10), h1 = randInt(3,12);
-  const res = a*h1/b;
-  if(!Number.isInteger(res)) return gInversaLlaves();
-  return {
-    enunciado: `Si ${a} llaves llenan un tanque en ${h1} horas, ¿cuántas horas tardarán ${b} llaves?`,
-    tipo: 'text',
-    respuesta: String(res),
-    solucion: `${a}×${h1} = ${b}×x → x = ${res}`
-  };
-}
-
-/* ============ GENERADORES TIPO EXAMEN ============ */
-function gPAA_Razon(){
-  const a = randInt(40,200), b = randInt(30,150);
-  const [sa,sb] = simplificar(a,b);
-  const correcta = `${sa} : ${sb}`;
-  const distractores = [
-    `${sb} : ${sa}`,
-    `${sa+1} : ${sb}`,
-    `${sa} : ${sb+1}`,
-    `${sa*2} : ${sb}`
-  ].filter(x => x !== correcta);
-  const opciones = shuffle([correcta, ...distractores.slice(0,3)]);
-  return {
-    enunciado: `En un salón hay ${a} alumnas y ${b} alumnos. ¿Cuál es la razón de alumnas a alumnos?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}/${b} = ${sa}/${sb}`
-  };
-}
-
-function gPAA_Ganancia(){
-  const h1 = randInt(4,15), h2 = randInt(20,60);
-  const pago1 = randInt(80,200) * h1;
-  const res = pago1 * h2 / h1;
-  const distractores = [res+randInt(50,500), res-randInt(50,300), res*2];
-  const correcta = `$${res}`;
-  const opciones = shuffle([correcta, ...distractores.map(d=>`$${d}`)]);
-  return {
-    enunciado: `Sofía ganó $${pago1} por trabajar ${h1} horas esta semana. Si la próxima semana trabajará ${h2} horas, ¿cuánto dinero ganará?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${pago1}/${h1} = x/${h2} → x = $${res}`
-  };
-}
-
-function gPAA_Constante(){
-  const k = randInt(4,12), emp = randInt(10,40);
-  const res = k*emp;
-  const distractores = [emp/k, k+emp, res+randInt(10,50)];
-  const correcta = String(res);
-  const opciones = shuffle([correcta, ...distractores.map(String)]);
-  return {
-    enunciado: `La cantidad de muebles que se producen semanalmente en una fábrica es proporcional a la cantidad de empleados. Si la constante de proporcionalidad es ${k}, ¿cuántos muebles se producen en una fábrica que tiene ${emp} empleados?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${k} × ${emp} = ${res}`
-  };
-}
-
-function gPAA_Muestra(){
-  const total1 = randInt(100,400), si1 = randInt(50, total1-20);
-  const total2 = total1 * randInt(5,15);
-  const res = si1 * total2 / total1;
-  const distractores = [res+randInt(100,500), res-randInt(100,500), total2-si1];
-  const correcta = String(res);
-  const opciones = shuffle([correcta, ...distractores.map(String)]);
-  return {
-    enunciado: `Se realizó una encuesta a ${total1} personas para saber cuántas van de vacaciones a la playa y ${si1} contestaron que sí. Si se tomara una muestra de ${total2} personas, ¿cuántas se esperaría que contestaran que sí?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${si1}/${total1} = x/${total2} → x = ${res}`
-  };
-}
-
-function gEXANI_Razon(){
-  const a = randInt(10,40), b = randInt(5,30);
-  const [sa,sb] = simplificar(a,b);
-  const correcta = `${sa} : ${sb}`;
-  const distractores = [`${sb} : ${sa}`, `${sa+1} : ${sb}`, `${sa} : ${sb+1}`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `En un equipo hay ${a} niñas y ${b} niños. ¿Cuál es la razón de niños a niñas, simplificada?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${b}/${a} = ${sb}/${sa}`
-  };
-}
-
-function gEXANI_Boletos(){
-  const n1 = randInt(2,8), n2 = randInt(4,12);
-  const precio = randInt(30,120) * n1;
-  const res = precio * n2 / n1;
-  const correcta = `$${res}`;
-  const distractores = [`$${res+randInt(10,200)}`, `$${res-randInt(10,100)}`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Si ${n1} boletos cuestan $${precio}, ¿cuánto cuestan ${n2} boletos?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${precio}/${n1} = x/${n2} → x = $${res}`
-  };
-}
-
-function gEXANI_Segmento(){
-  const a = randInt(2,5), b = randInt(2,6);
-  const pb = b * randInt(2,6);
-  const ap = a * pb / b;
-  const correcta = `${ap} cm`;
-  const distractores = [`${ap+randInt(1,10)} cm`, `${ap-randInt(1,5)} cm`, `${pb} cm`];
-  const opciones = shuffle([correcta, ...distractores.filter(d=>d!==correcta)]);
-  return {
-    enunciado: `El punto P divide al segmento AB de modo que AP : PB = ${a} : ${b}. Si PB mide ${pb} cm, ¿cuánto mide AP?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}/${b} = AP/${pb} → AP = ${ap}`
-  };
-}
-
-function gEXANI_Inversa(){
-  const a = randInt(2,8), b = randInt(3,10), h1 = randInt(2,10);
-  const res = a*h1/b;
-  if(!Number.isInteger(res)) return gEXANI_Inversa();
-  const correcta = `${res} horas`;
-  const distractores = [`${h1} horas`, `${a*b} horas`, `${h1+randInt(1,5)} horas`];
-  const opciones = shuffle([correcta, ...distractores.filter(d=>d!==correcta)]);
-  return {
-    enunciado: `${a} llaves iguales llenan un tanque en ${h1} horas. Al mismo ritmo, ¿en cuántas horas lo llenarían ${b} llaves?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${a}×${h1} = ${b}×x → x = ${res}`
-  };
-}
-
-/* ============ RENDER ============ */
-function renderCard(q, data){
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.dataset.q = q;
-  card.dataset.type = data.tipo;
-
-  let opcionesHTML = '';
-  if(data.tipo === 'radio'){
-    opcionesHTML = `<div class="opts">${
-      data.opciones.map(op=>`<label><input type="radio" name="q${q}" value="${op}"> ${op}</label>`).join('')
-    }</div>`;
-  } else {
-    opcionesHTML = `<input type="text" placeholder="Tu respuesta">`;
-  }
-
-  card.innerHTML = `
-    <div class="q"><span class="num">${q}.</span>${data.enunciado}</div>
-    ${opcionesHTML}
-    <div class="actions">
-      <button onclick="revisar(this)">Revisar</button>
-      <button onclick="toggleSol(this)">Ver solución</button>
-      <span class="feedback"></span>
-    </div>
-    <div class="solution"><b>Respuesta:</b> ${data.respuesta}<br>${data.solucion}</div>
-  `;
-  respuestas[q] = data;
-  return card;
-}
-
-function renderPractica(){
-  const cont = document.getElementById('practica');
-  cont.innerHTML = '';
-  const generadores = [
-    gRazonSimple, gRazonSimple2, gRazonSimple3, gRazonSimple4,
-    gProporcionDirecta, gProporcionDirecta2, gRepartoTotal, gRepartoTotal2,
-    gDirectaSimple, gDirectaKm, gInversaVelocidad, gInversaObreros,
-    gInversaLlaves, gProporcionDirecta, gDirectaKm, gRepartoTotal,
-    gInversaVelocidad, gInversaObreros, gDirectaSimple, gInversaLlaves
-  ];
-  generadores.forEach((gen, i)=> cont.appendChild(renderCard(i+1, gen())));
-}
-
-function renderExamen(){
-  const cont = document.getElementById('examen');
-  cont.innerHTML = '';
-  const generadores = [
-    {gen: gPAA_Razon, badge: 'PAA'},
-    {gen: gPAA_Ganancia, badge: 'PAA'},
-    {gen: gPAA_Constante, badge: 'PAA'},
-    {gen: gPAA_Muestra, badge: 'PAA'},
-    {gen: gEXANI_Razon, badge: 'EXANI II'},
-    {gen: gEXANI_Boletos, badge: 'EXANI II'},
-    {gen: gEXANI_Segmento, badge: 'EXANI II'},
-    {gen: gEXANI_Inversa, badge: 'EXANI II'}
-  ];
-  generadores.forEach((g, i)=>{
-    const q = 21 + i;
-    const card = renderCard(q, g.gen());
-    const qDiv = card.querySelector('.q');
-    const badge = document.createElement('span');
-    badge.className = 'badge' + (g.badge === 'EXANI II' ? ' exani' : '');
-    badge.textContent = g.badge;
-    qDiv.appendChild(badge);
-    cont.appendChild(card);
-  });
-}
-
-/* ============ VALIDACIÓN ============ */
-function normalizarTexto(s){
-  return String(s).toLowerCase().replace(/\s+/g,'').replace(/[$]/g,'').replace(/[×x]/g,'*').trim();
-}
-function normalizarRazon(s){
-  return s.toLowerCase().replace(/\s+/g,'').replace(/\s*a\s*/g,':').replace(/\//g,':').trim();
-}
-function extraerNumero(s){
-  const m = s.match(/-?\d+(\.\d+)?/);
-  return m ? parseFloat(m[0]) : NaN;
-}
-
-function revisar(btn){
-  const card = btn.closest('.card');
-  const q = card.dataset.q;
-  const tipo = card.dataset.type;
-  const data = respuestas[q];
-  const fb = card.querySelector('.feedback');
-  let correcto = false;
-
-  if(tipo === 'text'){
-    const input = card.querySelector('input[type=text]');
-    const val = input.value.trim();
-    if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
     const valNorm = normalizarTexto(val);
     const respNorm = normalizarTexto(data.respuesta);
     const valRazon = normalizarRazon(val);
@@ -1738,11 +342,14 @@ function revisar(btn){
 
     if(valRazon.includes(':') && respRazon.includes(':')){
       correcto = valRazon === respRazon;
+    } else if(data.respuesta.includes(',') && /^[\d\s.,]+$/.test(data.respuesta.replace(/\./g,''))){
+      correcto = compararListas(val, data.respuesta);
     } else {
       const numVal = extraerNumero(valNorm);
       const numResp = extraerNumero(respNorm);
       correcto = (valNorm === respNorm) ||
-                 (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01);
+                 (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01) ||
+                 compararExpresion(val, data.respuesta);
     }
     input.classList.toggle('correct-highlight', correcto);
     input.classList.toggle('wrong-highlight', !correcto);
@@ -1752,583 +359,758 @@ function revisar(btn){
     correcto = normalizarTexto(sel.value) === normalizarTexto(data.respuesta);
   }
 
-  if(correcto){ aciertos.add(q); fb.textContent='✓ ¡Correcto!'; fb.className='feedback ok'; }
-  else { aciertos.delete(q); fb.textContent='✗ Inténtalo de nuevo'; fb.className='feedback bad'; }
-  actualizarScore();
+  if(correcto){ estado[n].aciertos.add(q); fb.textContent='✓ ¡Correcto!'; fb.className='feedback ok'; }
+  else { estado[n].aciertos.delete(q); fb.textContent='✗ Inténtalo de nuevo'; fb.className='feedback bad'; }
+  actualizarScore(n);
 }
 
 function toggleSol(btn){ btn.closest('.card').querySelector('.solution').classList.toggle('show'); }
 
-function revisarTodo(){
-  document.querySelectorAll('.card').forEach(c=>revisar(c.querySelector('.actions button')));
-  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
+function revisarTodo(n){
+  document.querySelectorAll('#pane'+n+' .card').forEach(c=>revisar(n, c.querySelector('.actions button')));
+  alert(`Clase ${n} — Revisión completa: ${estado[n].aciertos.size} / ${TOTAL} correctos.`);
 }
 
-function mostrarTodas(){ document.querySelectorAll('.solution').forEach(s=>s.classList.add('show')); }
+function mostrarTodas(n){ document.querySelectorAll('#pane'+n+' .solution').forEach(s=>s.classList.add('show')); }
 
-function limpiarTodo(){
-  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
-  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
-  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
-  aciertos.clear(); actualizarScore();
+function limpiarTodo(n){
+  document.querySelectorAll('#pane'+n+' input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
+  document.querySelectorAll('#pane'+n+' input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('#pane'+n+' .feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
+  estado[n].aciertos.clear(); actualizarScore(n);
 }
 
-function actualizarScore(){
-  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
+function actualizarScore(n){
+  document.getElementById('score'+n).textContent = `Aciertos: ${estado[n].aciertos.size} / ${TOTAL}`;
 }
-
-function generarTodo(){
-  respuestas = {};
-  aciertos.clear();
-  renderPractica();
-  renderExamen();
-  actualizarScore();
-  document.querySelectorAll('input[type=text]').forEach(inp=>{
-    inp.addEventListener('keydown', e=>{
-      if(e.key === 'Enter') revisar(inp.closest('.card').querySelector('.actions button'));
-    });
-  });
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-generarTodo();
 </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Taller Preadmisión 2027 · Clase 4 · Porcentajes (aleatorio)</title>
-<style>
-  :root{
-    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
-    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
-    --warn:#f59e0b; --line:#334155;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
-    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
-    line-height:1.5;
-  }
-  header{padding:28px 20px 10px; text-align:center}
-  header h1{margin:0 0 6px; font-size:1.5rem}
-  header p{margin:0; color:var(--muted); font-size:.95rem}
-  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
-  .bar{
-    position:sticky; top:0; z-index:5; background:rgba(15,23,42,.92);
-    backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
-    padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap;
-    justify-content:center; align-items:center;
-  }
-  .bar button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
-  }
-  .bar button:hover{background:#31415c; border-color:var(--accent)}
-  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
-  .bar button.primary:hover{filter:brightness(1.1)}
-  .score{
-    background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:8px 14px; font-weight:700; color:var(--accent);
-  }
-  section{margin-top:26px}
-  section h2{
-    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
-    text-transform:uppercase; border-left:4px solid var(--accent);
-    padding-left:10px; margin:0 0 12px;
-  }
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:16px 18px; margin-bottom:14px;
-  }
-  .q{font-weight:600; margin-bottom:8px}
-  .q .num{color:var(--accent); margin-right:6px}
-  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
-  input[type=text]{
-    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
-  }
-  input[type=text]:focus{outline:none; border-color:var(--accent)}
-  .opts{display:grid; gap:8px; margin-top:8px}
-  .opts label{
-    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
-    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
-    cursor:pointer; transition:.15s;
-  }
-  .opts label:hover{border-color:var(--accent)}
-  .opts input{accent-color:var(--accent); margin-top:3px}
-  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
-  .actions button{
-    background:var(--card2); color:var(--ink); border:1px solid var(--line);
-    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
-  }
-  .actions button:hover{border-color:var(--accent)}
-  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
-  .feedback.ok{color:var(--ok)}
-  .feedback.bad{color:var(--bad)}
-  .feedback.warn{color:var(--warn)}
-  .solution{
-    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
-    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
-  }
-  .solution.show{display:block}
-  .solution b{color:var(--accent)}
-  .badge{
-    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
-    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
-    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
-  }
-  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
-  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
-  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
-  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
-  .note{
-    background:#0b2a1f; border:1px solid #166534; color:#86efac;
-    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
-  }
-  code{background:#0b1526; padding:1px 5px; border-radius:5px; font-size:.9em}
-  @media print{
-    .bar, .actions, footer{display:none!important}
-    .solution{display:block!important; border-style:solid}
-    body{background:#fff; color:#000}
-    .card{border-color:#ccc}
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>Taller Preadmisión 2027 · Clase 4</h1>
-  <p>Porcentajes · <b>Ejercicios aleatorios</b></p>
-</header>
-
-<div class="bar">
-  <span class="score" id="score">Aciertos: 0 / 28</span>
-  <button class="primary" onclick="revisarTodo()">Revisar todo</button>
-  <button onclick="mostrarTodas()">Mostrar respuestas</button>
-  <button onclick="limpiarTodo()">Limpiar</button>
-  <button onclick="generarTodo()">🔄 Nuevos ejercicios</button>
-  <button onclick="window.print()">Imprimir</button>
-</div>
-
-<div class="wrap">
-  <div class="note">✅ Cada vez que recargues la página o pulses <b>🔄 Nuevos ejercicios</b>, los porcentajes y cantidades cambian.</div>
-
-  <section>
-    <h2>Práctica directa · 1 a 20</h2>
-    <div id="practica"></div>
-  </section>
-
-  <section>
-    <h2>Tipo examen · PAA (21–24) y EXANI II (25–28)</h2>
-    <div id="examen"></div>
-  </section>
-</div>
-
-
-
 <script>
-/* ============ UTILIDADES ============ */
-const TOTAL = 28;
-let aciertos = new Set();
-let respuestas = {};
+/* ============ CLASE 1: JERARQUÍA ============ */
+const GEN1 = {};
 
-function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
-function elegir(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
+GEN1.gDivisionMultiplicacion = () => {
+  const b = randInt(2,9), k = randInt(2,10), c = randInt(2,9);
+  const a = b*k;
+  return {enunciado:`${a} ÷ ${b} × ${c}`, tipo:'text',
+    respuesta:String(k*c), solucion:`${a}÷${b}=${k}; ${k}×${c}=${k*c}`};
+};
+GEN1.gDivisionesSeguidas = () => {
+  const b = randInt(2,9), d = randInt(2,9), k = randInt(2,8), c = randInt(2,5);
+  const a = b*k*d, res = k*c;
+  return {enunciado:`${a} ÷ ${b} × ${c} ÷ ${d}`, tipo:'text',
+    respuesta:String(res), solucion:`${a}÷${b}=${k*d}; ×${c}=${k*d*c}; ÷${d}=${res}`};
+};
+GEN1.gSumaProductoDivision = () => {
+  const a = randInt(2,9), b = randInt(2,9), d = randInt(2,9), k = randInt(2,9);
+  const c = d*k;
+  return {enunciado:`${a} × ${b} + ${c} ÷ ${d}`, tipo:'text',
+    respuesta:String(a*b+k), solucion:`${a}×${b}=${a*b}; ${c}÷${d}=${k}; suma=${a*b+k}`};
+};
+GEN1.gParentesisSimple = () => {
+  const a = randInt(2,6), b = randInt(2,9), c = randInt(2,9), d = randInt(1,9);
+  return {enunciado:`${a}(${b} + ${c}) − ${d}`, tipo:'text',
+    respuesta:String(a*(b+c)-d), solucion:`${a}×${b+c}=${a*(b+c)}; −${d}=${a*(b+c)-d}`};
+};
+GEN1.gPotenciaResta = () => {
+  const a = randInt(15,30), b = randInt(2,5), c = randInt(1,10);
+  return {enunciado:`${a} − ${b}² + ${c}`, tipo:'text',
+    respuesta:String(a-b*b+c), solucion:`${a} − ${b*b} + ${c} = ${a-b*b+c}`};
+};
+GEN1.gSumaMultiplicacion = () => {
+  const a = randInt(1,15), b = randInt(2,9), c = randInt(2,9);
+  return {enunciado:`${a} + ${b} × ${c}`, tipo:'text',
+    respuesta:String(a+b*c), solucion:`${b}×${c}=${b*c}; ${a}+${b*c}=${a+b*c}`};
+};
+GEN1.gPotenciaProducto = () => {
+  const a = randInt(10,25), b = randInt(2,4), c = randInt(2,4), d = randInt(1,8);
+  return {enunciado:`${a} + ${b}² × ${c} − ${d}`, tipo:'text',
+    respuesta:String(a+b*b*c-d), solucion:`${b}²=${b*b}; ×${c}=${b*b*c}; ${a}+${b*b*c}−${d}=${a+b*b*c-d}`};
+};
+GEN1.gParentesisResta = () => {
+  const a = randInt(1,10), b = randInt(2,5), c = randInt(5,9), d = randInt(1,4), e = randInt(1,5);
+  return {enunciado:`${a} + ${b}(${c} − ${d}) − ${e}`, tipo:'text',
+    respuesta:String(a+b*(c-d)-e), solucion:`(${c}−${d})=${c-d}; ${b}×${c-d}=${b*(c-d)}; resultado=${a+b*(c-d)-e}`};
+};
+GEN1.gCorchetes = () => {
+  const a = randInt(2,4), b = randInt(1,5), c = randInt(2,5), d = randInt(5,9), e = randInt(1,3);
+  const dentro = b + c*(d-e);
+  return {enunciado:`${a}[${b} + ${c}(${d} − ${e})]`, tipo:'text',
+    respuesta:String(a*dentro), solucion:`(${d}−${e})=${d-e}; ${c}×${d-e}=${c*(d-e)}; ${b}+${c*(d-e)}=${dentro}; ${a}×${dentro}=${a*dentro}`};
+};
+GEN1.gPotenciasSuma = () => {
+  const a = randInt(2,4), b = randInt(2,4), c = randInt(2,5);
+  return {enunciado:`${a}³ + ${b}² × ${c}`, tipo:'text',
+    respuesta:String(a*a*a+b*b*c), solucion:`${a}³=${a*a*a}; ${b}²=${b*b}; ${b*b}×${c}=${b*b*c}; suma=${a*a*a+b*b*c}`};
+};
+GEN1.gDiferenciaCuadrados = () => {
+  const a = randInt(2,6), b = randInt(2,6), c = randInt(5,12);
+  return {enunciado:`(${a} + ${b})² − ${c}²`, tipo:'text',
+    respuesta:String((a+b)*(a+b)-c*c), solucion:`(${a+b})²=${(a+b)*(a+b)}; ${c}²=${c*c}; diferencia=${(a+b)*(a+b)-c*c}`};
+};
+GEN1.gOperacionesMixtas = () => {
+  const b = randInt(2,9), k = randInt(2,9), c = randInt(2,9), d = randInt(2,9), e = randInt(1,9);
+  const a = b*k;
+  return {enunciado:`${a} ÷ ${b} + ${c} × ${d} − ${e}`, tipo:'text',
+    respuesta:String(k+c*d-e), solucion:`${a}÷${b}=${k}; ${c}×${d}=${c*d}; ${k}+${c*d}−${e}=${k+c*d-e}`};
+};
+GEN1.gCuadradoSuma = () => {
+  const a = randInt(3,9), b = randInt(2,9), c = randInt(2,9);
+  return {enunciado:`${a}² + ${b} × ${c}`, tipo:'text',
+    respuesta:String(a*a+b*c), solucion:`${a}²=${a*a}; ${b}×${c}=${b*c}; suma=${a*a+b*c}`};
+};
+GEN1.gRaizSuma = () => {
+  const a = randInt(2,10), b = randInt(2,10), c = randInt(1,8);
+  return {enunciado:`√${a*a} + ${b} − ${c}`, tipo:'text',
+    respuesta:String(a+b-c), solucion:`√${a*a}=${a}; ${a}+${b}−${c}=${a+b-c}`};
+};
+GEN1.gSumaResta = () => {
+  const a = randInt(10,20), b = randInt(1,8), c = randInt(1,8), d = randInt(1,8);
+  return {enunciado:`${a} − ${b} + ${c} − ${d}`, tipo:'text',
+    respuesta:String(a-b+c-d), solucion:`${a}−${b}=${a-b}; +${c}=${a-b+c}; −${d}=${a-b+c-d}`};
+};
+GEN1.gCuboDivision = () => {
+  const a = randInt(2,4), c = randInt(2,5), k = randInt(2,6);
+  const b = c*k;
+  return {enunciado:`${a}³ − ${b} ÷ ${c}`, tipo:'text',
+    respuesta:String(a*a*a-k), solucion:`${a}³=${a*a*a}; ${b}÷${c}=${k}; diferencia=${a*a*a-k}`};
+};
+GEN1.gParentesisDoble = () => {
+  const a = randInt(1,10), b = randInt(2,5), c = randInt(5,9), d = randInt(2,4), e = randInt(0,5);
+  return {enunciado:`${a} + ${b}(${c} − ${d}) + ${e}`, tipo:'text',
+    respuesta:String(a+b*(c-d)+e), solucion:`(${c}−${d})=${c-d}; ${b}×${c-d}=${b*(c-d)}; resultado=${a+b*(c-d)+e}`};
+};
+GEN1.gCuadradoRestaProducto = () => {
+  const a = randInt(3,8), b = randInt(2,9), c = randInt(2,9), d = randInt(0,10);
+  return {enunciado:`${a}² − ${b} × ${c} + ${d}`, tipo:'text',
+    respuesta:String(a*a-b*c+d), solucion:`${a}²=${a*a}; ${b}×${c}=${b*c}; resultado=${a*a-b*c+d}`};
+};
+GEN1.gCuadradoParentesis = () => {
+  const a = randInt(2,6), b = randInt(2,6), c = randInt(2,9), d = randInt(2,9);
+  return {enunciado:`(${a} + ${b})² + ${c} × ${d}`, tipo:'text',
+    respuesta:String((a+b)*(a+b)+c*d), solucion:`(${a+b})²=${(a+b)*(a+b)}; ${c}×${d}=${c*d}; suma=${(a+b)*(a+b)+c*d}`};
+};
+GEN1.gProductoRestaSuma = () => {
+  const a = randInt(2,9), b = randInt(2,9), c = randInt(1,10), d = randInt(1,10);
+  return {enunciado:`${a} × ${b} − ${c} + ${d}`, tipo:'text',
+    respuesta:String(a*b-c+d), solucion:`${a}×${b}=${a*b}; ${a*b}−${c}+${d}=${a*b-c+d}`};
+};
+
+const ORDEN1 = [
+  'gDivisionMultiplicacion','gDivisionesSeguidas','gSumaProductoDivision',
+  'gParentesisSimple','gPotenciaResta','gSumaMultiplicacion',
+  'gPotenciaProducto','gParentesisResta','gCorchetes','gPotenciasSuma',
+  'gDiferenciaCuadrados','gOperacionesMixtas','gCuadradoSuma','gRaizSuma',
+  'gSumaResta','gCuboDivision','gParentesisDoble','gCuadradoRestaProducto',
+  'gCuadradoParentesis','gProductoRestaSuma'
+];
+
+function gPAA_DivisionParentesis(){
+  const b = randInt(2,9), k = randInt(2,9), c = randInt(5,12), d = randInt(1,4), e = randInt(1,10);
+  const a = b*k, res = k*(c-d)+e;
+  const correcta = String(res);
+  const distractores = [String(res+7), String(res-7), String(k+(c-d)+e)];
+  return {enunciado:`¿Cuál es el resultado de ${a} ÷ ${b}(${c} − ${d}) + ${e}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${a}÷${b}=${k}; ${k}×${c-d}=${k*(c-d)}; +${e}=${res}`};
 }
-function fmt(n){ return Number.isInteger(n) ? n : n.toFixed(2).replace(/\.?0+$/,''); }
+function gPAA_CuboRaiz(){
+  const a = randInt(2,4), b = randInt(2,8), c = randInt(2,5), e = randInt(2,5), k = randInt(2,8);
+  const d = e*k, res = (a*a*a)/b + c*k;
+  const correcta = String(res);
+  const distractores = [String(res+5), String(res-5), String(a*a*a+c*k)];
+  return {enunciado:`Resuelve: ${a}³ ÷ √${b*b} + ${c}(${d} ÷ ${e})`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${a}³=${a*a*a}; √${b*b}=${b}; ${a*a*a}÷${b}=${(a*a*a)/b}; ${c}×${k}=${c*k}; total=${res}`};
+}
+function gEXANI_SumaCubo(){
+  const b = randInt(2,3), c = randInt(2,4), e = randInt(2,5), k = randInt(1,6);
+  const d = e*k, a = randInt(3,10), res = a + b*b*b*c - k;
+  const correcta = String(res);
+  const distractores = [String(res+4), String(res-4), String(a+b*b*b-k)];
+  return {enunciado:`¿Cuál es el resultado de ${a} + ${b}³ × ${c} − ${d} ÷ ${e}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${b}³=${b*b*b}; ×${c}=${b*b*b*c}; ${d}÷${e}=${k}; total=${res}`};
+}
+function gEXANI_ParentesisCuadrado(){
+  const b = randInt(2,10), c = randInt(1,5), a = randInt(2,4), d = randInt(2,10);
+  const res = a*Math.pow(b-c,2)+d;
+  const correcta = String(res);
+  const distractores = [String(res+6), String(res-6), String(a*(b-c)+d)];
+  return {enunciado:`¿Cuál es el resultado de ${a} × (√${b*b} − ${c})² + ${d}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`√${b*b}=${b}; (${b}−${c})²=${Math.pow(b-c,2)}; ${a}×${Math.pow(b-c,2)}=${a*Math.pow(b-c,2)}; +${d}=${res}`};
+}
+function gEXANI_CualDa30(){
+  const a = randInt(2,8), b = randInt(2,8), c = randInt(2,8);
+  const opciones = [
+    {expr:`(${a} + ${b}) × ${c}`, res:(a+b)*c},
+    {expr:`${a} + ${b} × ${c}`, res:a+b*c},
+    {expr:`${a} × ${b} + ${c}`, res:a*b+c}
+  ];
+  let idx = opciones.findIndex(o=>o.res===30);
+  if(idx===-1){ opciones[0]={expr:'(6 + 4) × 3', res:30}; idx=0; }
+  const correcta = opciones[idx].expr;
+  return {enunciado:`¿En cuál de las siguientes expresiones el resultado es 30?`,
+    tipo:'radio', opciones:opciones.map(o=>o.expr), respuesta:correcta,
+    solucion:opciones.map(o=>`${o.expr} = ${o.res}`).join(' · ')};
+}
+function gEXANI_Corchetes(){
+  const b = randInt(5,10), c = randInt(2,5), d = randInt(5,10), e = randInt(1,4), a = randInt(40,60);
+  const res = a - (b + c*(d-e));
+  const correcta = String(res);
+  const distractores = [String(res+5), String(res-5), String(a-b+c*(d-e))];
+  return {enunciado:`¿Cuál es el resultado de ${a} − [${b} + ${c} × (${d} − ${e})]?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`(${d}−${e})=${d-e}; ${c}×${d-e}=${c*(d-e)}; ${b}+${c*(d-e)}=${b+c*(d-e)}; ${a}−${b+c*(d-e)}=${res}`};
+}
 
-/* ============ GENERADORES PRÁCTICA DIRECTA ============ */
-function gPorcentajeDe(){
-  const p = elegir([10,15,20,25,30,40,50,60,70,75,80]);
-  const n = randInt(2,20)*10;
+const EXAMEN1 = [
+  {gen:gPAA_DivisionParentesis, badge:'PAA'},
+  {gen:gPAA_DivisionParentesis, badge:'PAA'},
+  {gen:gPAA_CuboRaiz, badge:'PAA'},
+  {gen:gPAA_CuboRaiz, badge:'PAA'},
+  {gen:gEXANI_SumaCubo, badge:'EXANI II'},
+  {gen:gEXANI_ParentesisCuadrado, badge:'EXANI II'},
+  {gen:gEXANI_CualDa30, badge:'EXANI II'},
+  {gen:gEXANI_Corchetes, badge:'EXANI II'}
+];
+
+function renderClase1(){
+  const contP = document.getElementById('practica1');
+  const contE = document.getElementById('examen1');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[1].respuestas = {};
+  ORDEN1.forEach((nombre, i)=>{
+    contP.appendChild(renderCard(1, i+1, GEN1[nombre]()));
+  });
+  EXAMEN1.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(1, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+</script>
+<script>
+/* ============ CLASE 2: MÚLTIPLOS Y DIVISORES ============ */
+const GEN2 = {};
+
+GEN2.gDivisores = () => {
+  const n = randInt(12,120);
+  return {enunciado:`Escribe todos los divisores de ${n}.`, tipo:'text',
+    respuesta:divisores(n).join(','), solucion:`Divisores: ${divisores(n).join(', ')}`};
+};
+GEN2.gMultiplos = () => {
+  const n = randInt(2,12), cant = randInt(5,10);
+  const m = Array.from({length:cant},(_,i)=>n*(i+1));
+  return {enunciado:`Escribe los primeros ${cant} múltiplos de ${n}, sin contar el 0.`, tipo:'text',
+    respuesta:m.join(','), solucion:m.join(', ')};
+};
+GEN2.gMultiplosDecimal = () => {
+  const n = elegir([1.5,2.5,3.5,0.5]), cant = randInt(5,8);
+  const m = Array.from({length:cant},(_,i)=>(n*(i+1)).toFixed(1).replace(/\.0$/,''));
+  return {enunciado:`Escribe los primeros ${cant} múltiplos de ${n}, sin contar el 0.`, tipo:'text',
+    respuesta:m.join(','), solucion:m.join(', ')};
+};
+GEN2.gMultiplosConCero = () => {
+  const n = randInt(2,9), cant = randInt(6,10);
+  const m = Array.from({length:cant},(_,i)=>n*i);
+  return {enunciado:`Escribe los primeros ${cant} múltiplos de ${n}, incluyendo el 0.`, tipo:'text',
+    respuesta:m.join(','), solucion:m.join(', ')};
+};
+GEN2.gDescomposicion = () => {
+  const n = randInt(12,200);
+  return {enunciado:`¿Cuál es la descomposición prima de ${n}?`, tipo:'text',
+    respuesta:factorizar(n), solucion:`${n} = ${fmtFactor(n)}`};
+};
+GEN2.gDeQueNumero = () => {
+  const p = elegir([2,3,5,7]), e = randInt(1,3), q = elegir([2,3,5,7,11]);
+  const n = Math.pow(p,e)*q, correcta = String(n);
+  const distractores = [String(n*p), String(n/q), String(n+p)];
+  return {enunciado:`¿De qué número es la descomposición prima ${p}<sup>${e}</sup> × ${q}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${p}^${e} × ${q} = ${n}`};
+};
+GEN2.gDivisible = () => {
+  const base = randInt(10,90), div = elegir([2,3,4,5,6,8,9,10]);
+  const correctos = [];
+  for(let d=0;d<=9;d++) if(Number(`${base}${d}`)%div===0) correctos.push(d);
+  return {enunciado:`¿Qué dígitos puedes colocar en ${base}_ para que sea divisible entre ${div}?`,
+    tipo:'text', respuesta:correctos.join(','), solucion:`Dígitos: ${correctos.join(', ')}`};
+};
+
+const ORDEN2 = [
+  'gDivisores','gDivisores','gDivisores','gDivisores',
+  'gMultiplos','gMultiplos','gMultiplosDecimal','gMultiplosConCero',
+  'gDescomposicion','gDescomposicion','gDescomposicion','gDescomposicion',
+  'gDeQueNumero','gDeQueNumero','gDeQueNumero','gDeQueNumero',
+  'gDivisible','gDivisible','gDivisible','gDivisible'
+];
+
+function gPAA_Factorizacion(){
+  const primos = [3,5,7,11,13,17,19];
+  const a = elegir(primos), b = elegir(primos), c = elegir(primos);
+  const n = a*b*c, correcta = `${a} × ${b} × ${c}`;
+  const distractores = [`${a} × ${b} × ${c+2}`, `${a} × ${b+2} × ${c}`, `${a+2} × ${b} × ${c}`];
+  return {enunciado:`¿Cuál es la factorización prima de ${n}?`, tipo:'radio',
+    opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${n} = ${a} × ${b} × ${c}`};
+}
+function gPAA_Multiplo9(){
+  const x = randInt(3,20), z = 9*x;
+  const correcta = String(z+1);
+  const opciones = shuffle([String(z), String(9*(x+1)), String(9*(x+2)), correcta]);
+  return {enunciado:`Si x es un entero positivo y z = 9x, ¿cuál opción NO es un posible valor de z?`,
+    tipo:'radio', opciones, respuesta:correcta, solucion:`${correcta} no es múltiplo de 9`};
+}
+function gPAA_Divisible9(){
+  const base = randInt(100,900);
+  const suma = String(base).split('').reduce((a,b)=>a+Number(b),0);
+  const faltante = (9-(suma%9))%9;
+  const correcta = String(faltante);
+  const distractores = [faltante+1,faltante+2,faltante+3].map(d=>String((d+10)%10));
+  return {enunciado:`¿Qué dígito se debe colocar en ${base}_ para que sea divisible entre 9?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`Suma=${suma}. Falta ${faltante}`};
+}
+function gPAA_Multiplo8y15(){
+  const k = randInt(2,5), correcta = String(120*k);
+  const distractores = [String(120*k+1),String(120*k-5),String(120*k+10)];
+  return {enunciado:`¿Cuál de los siguientes números es múltiplo de 8 y de 15?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`mcm(8,15)=120. ${correcta}=120×${k}`};
+}
+function gEXANI_Descomposicion(){
+  const n = randInt(100,300);
+  const correcta = factorizar(n);
+  const distractores = [factorizar(n+2), factorizar(n+4), `${n} × 1`];
+  return {enunciado:`¿Cuál es la descomposición en factores primos de ${n}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${n} = ${fmtFactor(n)}`};
+}
+function gEXANI_Divisores(){
+  const n = randInt(12,100), d = divisores(n).length;
+  const correcta = String(d);
+  const distractores = [String(d+2),String(d-2),String(d*2)];
+  return {enunciado:`¿Cuántos divisores tiene el número ${n}?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`Divisores: ${divisores(n).join(', ')} (total ${d})`};
+}
+function gEXANI_Primo(){
+  const rango = randInt(20,100);
+  const primos = []; for(let i=2;i<=rango;i++) if(esPrimo(i)) primos.push(i);
+  const correcta = String(elegir(primos));
+  const compuestos = []; for(let i=4;i<=rango;i++) if(!esPrimo(i)) compuestos.push(i);
+  const distractores = shuffle(compuestos).slice(0,2).map(String);
+  return {enunciado:`De los siguientes números, ¿cuál es primo?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`El primo es ${correcta}`};
+}
+
+const EXAMEN2 = [
+  {gen:gPAA_Factorizacion, badge:'PAA'},
+  {gen:gPAA_Multiplo9, badge:'PAA'},
+  {gen:gPAA_Divisible9, badge:'PAA'},
+  {gen:gPAA_Multiplo8y15, badge:'PAA'},
+  {gen:gEXANI_Descomposicion, badge:'EXANI II'},
+  {gen:gEXANI_Divisores, badge:'EXANI II'},
+  {gen:gEXANI_Primo, badge:'EXANI II'},
+  {gen:gEXANI_Primo, badge:'EXANI II'}
+];
+
+function renderClase2(){
+  const contP = document.getElementById('practica2');
+  const contE = document.getElementById('examen2');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[2].respuestas = {};
+  ORDEN2.forEach((nombre, i)=> contP.appendChild(renderCard(2, i+1, GEN2[nombre]())));
+  EXAMEN2.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(2, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
+/* ============ CLASE 3: RAZONES ============ */
+const GEN3 = {};
+
+GEN3.gRazonSimple = () => {
+  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,6);
+  const A = a*k, B = b*k, [sa,sb] = simplificar(A,B);
+  return {enunciado:`En un salón hay ${A} sillas y ${B} mesas. ¿Cuál es la razón de sillas a mesas, simplificada?`,
+    tipo:'text', respuesta:`${sa}:${sb}`, solucion:`${A}/${B} = ${sa}/${sb}`};
+};
+GEN3.gRazonSimple2 = () => {
+  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,7);
+  const A = a*k, B = b*k, [sa,sb] = simplificar(A,B);
+  return {enunciado:`En un corral hay ${A} patos y ${B} gansos. ¿Cuál es la razón de patos a gansos, simplificada?`,
+    tipo:'text', respuesta:`${sa}:${sb}`, solucion:`${A}/${B} = ${sa}/${sb}`};
+};
+GEN3.gRazonSimple3 = () => {
+  const a = randInt(3,12), b = randInt(2,8), k = randInt(2,5);
+  const A = a*k, B = b*k, [sa,sb] = simplificar(A,B);
+  return {enunciado:`En una huerta hay ${A} limones y ${B} naranjas. ¿Cuál es la razón de limones a naranjas, simplificada?`,
+    tipo:'text', respuesta:`${sa}:${sb}`, solucion:`${A}/${B} = ${sa}/${sb}`};
+};
+GEN3.gRazonSimple4 = () => {
+  const a = randInt(1,5), b = randInt(5,15), k = randInt(2,6);
+  const A = a*k, B = b*k, [sa,sb] = simplificar(A,B);
+  return {enunciado:`En una caja hay ${A} lápices y ${B} plumas. ¿Cuál es la razón de lápices a plumas, simplificada?`,
+    tipo:'text', respuesta:`${sa}:${sb}`, solucion:`${A}/${B} = ${sa}/${sb}`};
+};
+GEN3.gProporcionDirecta = () => {
+  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,6);
+  const A = a*k, C = b*k;
+  return {enunciado:`En un florero, la razón de flores blancas a flores rojas es ${a}:${b}. Si hay ${A} flores blancas, ¿cuántas flores rojas hay?`,
+    tipo:'text', respuesta:String(C), solucion:`${a}/${b} = ${A}/x → x = ${C}`};
+};
+GEN3.gProporcionDirecta2 = () => {
+  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,6);
+  const A = a*k, C = b*k;
+  return {enunciado:`En una tienda, la razón de camisas a pantalones es ${a}:${b}. Si hay ${A} camisas, ¿cuántos pantalones hay?`,
+    tipo:'text', respuesta:String(C), solucion:`${a}/${b} = ${A}/x → x = ${C}`};
+};
+GEN3.gRepartoTotal = () => {
+  const a = randInt(1,5), b = randInt(2,7), total = (a+b)*randInt(4,10);
+  const parte = total*a/(a+b);
+  return {enunciado:`En un club, por cada ${a} hombres hay ${b} mujeres. Si en total hay ${total} socios, ¿cuántos hombres hay?`,
+    tipo:'text', respuesta:String(parte), solucion:`${a}/${a+b} de ${total} = ${parte}`};
+};
+GEN3.gRepartoTotal2 = () => {
+  const a = randInt(2,6), b = randInt(3,8), total = (a+b)*randInt(4,10);
+  const parte = total*b/(a+b);
+  return {enunciado:`En un puesto, por cada ${a} peras hay ${b} mangos. Si en total hay ${total} frutas, ¿cuántos mangos hay?`,
+    tipo:'text', respuesta:String(parte), solucion:`${b}/${a+b} de ${total} = ${parte}`};
+};
+GEN3.gDirectaSimple = () => {
+  const a = randInt(2,9), b = randInt(2,9), k = randInt(2,8);
+  const A = a*k, C = b*k;
+  return {enunciado:`Una fotocopiadora saca ${A} copias en ${a} minutos. ¿Cuántas copias saca en ${b} minutos?`,
+    tipo:'text', respuesta:String(C), solucion:`${A}/${a} = x/${b} → x = ${C}`};
+};
+GEN3.gDirectaKm = () => {
+  const km = randInt(10,30)*10, l = randInt(2,9), l2 = randInt(5,15);
+  const res = km*l2/l;
+  return {enunciado:`Un coche recorre ${km} km con ${l} litros. ¿Cuántos km recorre con ${l2} litros?`,
+    tipo:'text', respuesta:String(res), solucion:`${km}/${l} = x/${l2} → x = ${res}`};
+};
+GEN3.gInversaVelocidad = () => {
+  const v1 = randInt(4,12)*10, v2 = randInt(5,15)*10, h1 = randInt(2,10);
+  const res = v1*h1/v2;
+  if(!Number.isInteger(res)) return GEN3.gInversaVelocidad();
+  return {enunciado:`A ${v1} km/h un viaje dura ${h1} horas. ¿Cuántas horas a ${v2} km/h?`,
+    tipo:'text', respuesta:String(res), solucion:`${v1}×${h1} = ${v2}×x → x = ${res}`};
+};
+GEN3.gInversaObreros = () => {
+  const a = randInt(2,8), b = randInt(3,10), d1 = randInt(3,12);
+  const res = a*d1/b;
+  if(!Number.isInteger(res)) return GEN3.gInversaObreros();
+  return {enunciado:`Si ${a} obreros hacen una obra en ${d1} días, ¿cuántos días tardarán ${b} obreros?`,
+    tipo:'text', respuesta:String(res), solucion:`${a}×${d1} = ${b}×x → x = ${res}`};
+};
+GEN3.gInversaLlaves = () => {
+  const a = randInt(2,8), b = randInt(3,10), h1 = randInt(3,12);
+  const res = a*h1/b;
+  if(!Number.isInteger(res)) return GEN3.gInversaLlaves();
+  return {enunciado:`Si ${a} llaves llenan un tanque en ${h1} horas, ¿cuántas horas tardarán ${b} llaves?`,
+    tipo:'text', respuesta:String(res), solucion:`${a}×${h1} = ${b}×x → x = ${res}`};
+};
+
+const ORDEN3 = [
+  'gRazonSimple','gRazonSimple2','gRazonSimple3','gRazonSimple4',
+  'gProporcionDirecta','gProporcionDirecta2','gRepartoTotal','gRepartoTotal2',
+  'gDirectaSimple','gDirectaKm','gInversaVelocidad','gInversaObreros',
+  'gInversaLlaves','gProporcionDirecta','gDirectaKm','gRepartoTotal',
+  'gInversaVelocidad','gInversaObreros','gDirectaSimple','gInversaLlaves'
+];
+
+function gPAA_Razon(){
+  const a = randInt(40,200), b = randInt(30,150), [sa,sb] = simplificar(a,b);
+  const correcta = `${sa} : ${sb}`;
+  const distractores = [`${sb} : ${sa}`, `${sa+1} : ${sb}`, `${sa} : ${sb+1}`];
+  return {enunciado:`En un salón hay ${a} alumnas y ${b} alumnos. ¿Cuál es la razón de alumnas a alumnos?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${a}/${b} = ${sa}/${sb}`};
+}
+function gPAA_Ganancia(){
+  const h1 = randInt(4,15), h2 = randInt(20,60), pago1 = randInt(80,200)*h1;
+  const res = pago1*h2/h1;
+  const correcta = `$${res}`;
+  const distractores = [`$${res+randInt(50,500)}`, `$${res-randInt(50,300)}`, `$${res*2}`];
+  return {enunciado:`Sofía ganó $${pago1} por ${h1} horas. Si trabaja ${h2} horas, ¿cuánto ganará?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${pago1}/${h1} = x/${h2} → x = $${res}`};
+}
+function gPAA_Constante(){
+  const k = randInt(4,12), emp = randInt(10,40), res = k*emp;
+  const correcta = String(res);
+  const distractores = [String(emp/k), String(k+emp), String(res+randInt(10,50))];
+  return {enunciado:`Muebles proporcionales a empleados con constante ${k}. ¿Cuántos muebles con ${emp} empleados?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${k} × ${emp} = ${res}`};
+}
+function gPAA_Muestra(){
+  const total1 = randInt(100,400), si1 = randInt(50,total1-20);
+  const total2 = total1*randInt(5,15), res = si1*total2/total1;
+  const correcta = String(res);
+  const distractores = [String(res+randInt(100,500)), String(res-randInt(100,500)), String(total2-si1)];
+  return {enunciado:`Encuesta a ${total1} personas: ${si1} dijeron sí. En una muestra de ${total2}, ¿cuántos se esperan?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${si1}/${total1} = x/${total2} → x = ${res}`};
+}
+function gEXANI_Razon(){
+  const a = randInt(10,40), b = randInt(5,30), [sa,sb] = simplificar(a,b);
+  const correcta = `${sb} : ${sa}`;
+  const distractores = [`${sa} : ${sb}`, `${sa+1} : ${sb}`, `${sa} : ${sb+1}`];
+  return {enunciado:`En un equipo hay ${a} niñas y ${b} niños. ¿Cuál es la razón de niños a niñas, simplificada?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${b}/${a} = ${sb}/${sa}`};
+}
+function gEXANI_Boletos(){
+  const n1 = randInt(2,8), n2 = randInt(4,12), precio = randInt(30,120)*n1;
+  const res = precio*n2/n1;
+  const correcta = `$${res}`;
+  const distractores = [`$${res+randInt(10,200)}`, `$${res-randInt(10,100)}`];
+  return {enunciado:`Si ${n1} boletos cuestan $${precio}, ¿cuánto cuestan ${n2} boletos?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${precio}/${n1} = x/${n2} → x = $${res}`};
+}
+function gEXANI_Segmento(){
+  const a = randInt(2,5), b = randInt(2,6), pb = b*randInt(2,6), ap = a*pb/b;
+  const correcta = `${ap} cm`;
+  const distractores = [`${ap+randInt(1,10)} cm`, `${ap-randInt(1,5)} cm`, `${pb} cm`];
+  return {enunciado:`P divide AB con AP:PB = ${a}:${b}. Si PB = ${pb} cm, ¿cuánto mide AP?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${a}/${b} = AP/${pb} → AP = ${ap}`};
+}
+function gEXANI_Inversa(){
+  const a = randInt(2,8), b = randInt(3,10), h1 = randInt(2,10);
+  const res = a*h1/b;
+  if(!Number.isInteger(res)) return gEXANI_Inversa();
+  const correcta = `${res} horas`;
+  const distractores = [`${h1} horas`, `${a*b} horas`, `${h1+randInt(1,5)} horas`];
+  return {enunciado:`${a} llaves llenan un tanque en ${h1} horas. ¿Cuántas horas ${b} llaves?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${a}×${h1} = ${b}×x → x = ${res}`};
+}
+
+const EXAMEN3 = [
+  {gen:gPAA_Razon, badge:'PAA'},
+  {gen:gPAA_Ganancia, badge:'PAA'},
+  {gen:gPAA_Constante, badge:'PAA'},
+  {gen:gPAA_Muestra, badge:'PAA'},
+  {gen:gEXANI_Razon, badge:'EXANI II'},
+  {gen:gEXANI_Boletos, badge:'EXANI II'},
+  {gen:gEXANI_Segmento, badge:'EXANI II'},
+  {gen:gEXANI_Inversa, badge:'EXANI II'}
+];
+
+function renderClase3(){
+  const contP = document.getElementById('practica3');
+  const contE = document.getElementById('examen3');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[3].respuestas = {};
+  ORDEN3.forEach((nombre, i)=> contP.appendChild(renderCard(3, i+1, GEN3[nombre]())));
+  EXAMEN3.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(3, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
+/* ============ CLASE 4: PORCENTAJES ============ */
+const GEN4 = {};
+
+GEN4.gPorcentajeDe = () => {
+  const p = elegir([10,15,20,25,30,40,50,60,70,75,80]), n = randInt(2,20)*10;
   const res = n*p/100;
-  return {
-    enunciado: `Calcula el ${p}% de ${n}.`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${n} × ${p} ÷ 100 = ${fmt(res)}`
-  };
-}
-
-function gQuePorcentaje(){
-  const total = randInt(2,20)*10;
-  const parte = randInt(1,total);
+  return {enunciado:`Calcula el ${p}% de ${n}.`, tipo:'text',
+    respuesta:fmt(res), solucion:`${n} × ${p} ÷ 100 = ${fmt(res)}`};
+};
+GEN4.gQuePorcentaje = () => {
+  const total = randInt(2,20)*10, parte = randInt(1,total);
   const res = Math.round(parte/total*100);
-  return {
-    enunciado: `¿Qué porcentaje de ${total} es ${parte}?`,
-    tipo: 'text',
-    respuesta: `${res}%`,
-    solucion: `${parte} ÷ ${total} × 100 = ${res}%`
-  };
-}
-
-function gTotalDesdeParte(){
-  const p = elegir([10,20,25,30,40,50]);
-  const parte = randInt(2,20)*10;
+  return {enunciado:`¿Qué porcentaje de ${total} es ${parte}?`, tipo:'text',
+    respuesta:`${res}%`, solucion:`${parte} ÷ ${total} × 100 = ${res}%`};
+};
+GEN4.gTotalDesdeParte = () => {
+  const p = elegir([10,20,25,30,40,50]), parte = randInt(2,20)*10;
   const total = parte*100/p;
-  return {
-    enunciado: `Si ${parte} es el ${p}% de un número, ¿cuál es ese número?`,
-    tipo: 'text',
-    respuesta: fmt(total),
-    solucion: `${parte} ÷ ${p} × 100 = ${fmt(total)}`
-  };
-}
-
-function gAumento(){
-  const precio = randInt(5,50)*10;
-  const p = elegir([10,15,20,25,30,40]);
+  return {enunciado:`Si ${parte} es el ${p}% de un número, ¿cuál es ese número?`, tipo:'text',
+    respuesta:fmt(total), solucion:`${parte} ÷ ${p} × 100 = ${fmt(total)}`};
+};
+GEN4.gAumento = () => {
+  const precio = randInt(5,50)*10, p = elegir([10,15,20,25,30,40]);
   const res = precio*(1+p/100);
-  return {
-    enunciado: `Un artículo de $${precio} aumenta su precio ${p}%. ¿Cuál es su nuevo precio?`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${precio} × ${1+p/100} = ${fmt(res)}`
-  };
-}
-
-function gDescuento(){
-  const precio = randInt(5,50)*10;
-  const p = elegir([10,15,20,25,30,40]);
+  return {enunciado:`Un artículo de $${precio} aumenta ${p}%. ¿Cuál es su nuevo precio?`, tipo:'text',
+    respuesta:fmt(res), solucion:`${precio} × ${1+p/100} = ${fmt(res)}`};
+};
+GEN4.gDescuento = () => {
+  const precio = randInt(5,50)*10, p = elegir([10,15,20,25,30,40]);
   const res = precio*(1-p/100);
-  return {
-    enunciado: `Un artículo de $${precio} tiene un descuento del ${p}%. ¿Cuánto se paga por él?`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${precio} × ${1-p/100} = ${fmt(res)}`
-  };
-}
-
-function gDosCambios(){
-  const precio = randInt(5,20)*100;
-  const p1 = elegir([10,20,25,30]);
-  const p2 = elegir([10,20,25,30]);
+  return {enunciado:`Un artículo de $${precio} tiene ${p}% de descuento. ¿Cuánto se paga?`, tipo:'text',
+    respuesta:fmt(res), solucion:`${precio} × ${1-p/100} = ${fmt(res)}`};
+};
+GEN4.gDosCambios = () => {
+  const precio = randInt(5,20)*100, p1 = elegir([10,20,25,30]), p2 = elegir([10,20,25,30]);
   const res = precio*(1+p1/100)*(1-p2/100);
-  return {
-    enunciado: `Un precio de $${precio} sube ${p1}% y después baja ${p2}% sobre el nuevo precio. ¿Cuál es el precio final?`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${precio} × ${1+p1/100} × ${1-p2/100} = ${fmt(res)}`
-  };
-}
-
-function gDosBajas(){
-  const precio = randInt(5,20)*100;
-  const p1 = elegir([10,20,25]);
-  const p2 = elegir([10,20,25]);
+  return {enunciado:`Un precio de $${precio} sube ${p1}% y luego baja ${p2}%. ¿Cuál es el precio final?`, tipo:'text',
+    respuesta:fmt(res), solucion:`${precio} × ${1+p1/100} × ${1-p2/100} = ${fmt(res)}`};
+};
+GEN4.gDosBajas = () => {
+  const precio = randInt(5,20)*100, p1 = elegir([10,20,25]), p2 = elegir([10,20,25]);
   const res = precio*(1-p1/100)*(1-p2/100);
-  return {
-    enunciado: `Un precio de $${precio} baja ${p1}% y después baja otro ${p2}% sobre el nuevo precio. ¿Cuál es el precio final?`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${precio} × ${1-p1/100} × ${1-p2/100} = ${fmt(res)}`
-  };
-}
-
-function gDosSubidas(){
-  const precio = randInt(5,20)*100;
-  const p1 = elegir([10,20,25]);
-  const p2 = elegir([10,20,30,50]);
+  return {enunciado:`Un precio de $${precio} baja ${p1}% y luego otro ${p2}%. ¿Cuál es el precio final?`, tipo:'text',
+    respuesta:fmt(res), solucion:`${precio} × ${1-p1/100} × ${1-p2/100} = ${fmt(res)}`};
+};
+GEN4.gDosSubidas = () => {
+  const precio = randInt(5,20)*100, p1 = elegir([10,20,25]), p2 = elegir([10,20,30,50]);
   const res = precio*(1+p1/100)*(1+p2/100);
-  return {
-    enunciado: `Un precio de $${precio} sube ${p1}% y después sube otro ${p2}% sobre el nuevo precio. ¿Cuál es el precio final?`,
-    tipo: 'text',
-    respuesta: fmt(res),
-    solucion: `${precio} × ${1+p1/100} × ${1+p2/100} = ${fmt(res)}`
-  };
-}
+  return {enunciado:`Un precio de $${precio} sube ${p1}% y luego otro ${p2}%. ¿Cuál es el precio final?`, tipo:'text',
+    respuesta:fmt(res), solucion:`${precio} × ${1+p1/100} × ${1+p2/100} = ${fmt(res)}`};
+};
 
-/* ============ GENERADORES TIPO EXAMEN ============ */
+const ORDEN4 = [
+  'gPorcentajeDe','gPorcentajeDe','gPorcentajeDe','gPorcentajeDe',
+  'gQuePorcentaje','gQuePorcentaje','gQuePorcentaje','gQuePorcentaje',
+  'gTotalDesdeParte','gTotalDesdeParte','gTotalDesdeParte','gTotalDesdeParte',
+  'gAumento','gAumento','gDescuento','gDescuento',
+  'gDosBajas','gDosSubidas','gDosSubidas','gDosCambios'
+];
+
 function gPAA_PorcentajeCanasta(){
-  const rojas = randInt(10,50), verdes = randInt(10,50);
-  const total = rojas + verdes;
+  const rojas = randInt(10,50), verdes = randInt(10,50), total = rojas+verdes;
   const res = Math.round(rojas/total*100);
   const correcta = `${res}%`;
   const distractores = [`${Math.round(verdes/total*100)}%`, `${res+10}%`, `${res-5}%`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Una canasta tiene ${rojas} manzanas rojas y ${verdes} verdes. ¿Qué porcentaje de la canasta son las manzanas rojas?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${rojas} ÷ ${total} × 100 = ${res}%`
-  };
+  return {enunciado:`Canasta con ${rojas} rojas y ${verdes} verdes. ¿Qué % son rojas?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${rojas}÷${total}×100 = ${res}%`};
 }
-
 function gPAA_EsElPorcentaje(){
-  const total = randInt(20,100);
-  const p = elegir([20,30,40,50,60,70]);
-  const parte = total*p/100;
+  const total = randInt(20,100), p = elegir([20,30,40,50,60,70]), parte = total*p/100;
   const correcta = String(total);
   const distractores = [String(total+10), String(total-10), String(parte)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `${parte} es el ${p}% de...`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${parte} ÷ ${p/100} = ${total}`
-  };
+  return {enunciado:`${parte} es el ${p}% de...`, tipo:'radio',
+    opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${parte} ÷ ${p/100} = ${total}`};
 }
-
 function gPAA_DescuentoCertificado(){
-  const precio = randInt(5,20)*100;
-  const p = elegir([20,25,30,40]);
-  const certificado = randInt(2,5)*100;
-  const conDescuento = precio*(1-p/100);
-  const res = conDescuento - certificado;
+  const precio = randInt(5,20)*100, p = elegir([20,25,30,40]), cert = randInt(2,5)*100;
+  const conDesc = precio*(1-p/100), res = conDesc - cert;
   const correcta = `$${fmt(res)}`;
-  const distractores = [`$${fmt(res+50)}`, `$${fmt(res-50)}`, `$${fmt(conDescuento)}`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Una silla tiene un descuento del ${p}%. Si su precio original es de $${precio} y un cliente pagó con un certificado de regalo de $${certificado} y el resto en efectivo, ¿cuánto pagó en efectivo?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `Precio con descuento: ${precio} × ${1-p/100} = ${fmt(conDescuento)}; ${fmt(conDescuento)} − ${certificado} = ${fmt(res)}`
-  };
+  const distractores = [`$${fmt(res+50)}`, `$${fmt(res-50)}`, `$${fmt(conDesc)}`];
+  return {enunciado:`Silla de $${precio} con ${p}% de descuento. Paga con certificado de $${cert}. ¿Cuánto en efectivo?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${precio}×${1-p/100}=${fmt(conDesc)}; −${cert} = ${fmt(res)}`};
 }
-
 function gPAA_Reprobaron(){
-  const total = randInt(100,500);
-  const p = elegir([60,70,75,80]);
+  const total = randInt(100,500), p = elegir([60,70,75,80]);
   const reprobados = total*(100-p)/100;
   const correcta = String(reprobados);
   const distractores = [String(total-reprobados), String(reprobados+10), String(reprobados-10)];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `En una escuela hay ${total} estudiantes que presentaron examen de química. Si el ${p}% aprobó, ¿cuántos alumnos reprobaron?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${100-p}% de ${total} = ${reprobados}`
-  };
+  return {enunciado:`${total} estudiantes, ${p}% aprobó. ¿Cuántos reprobaron?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${100-p}% de ${total} = ${reprobados}`};
 }
-
 function gEXANI_PrecioOriginal(){
-  const p = elegir([20,25,30,40]);
-  const precioFinal = randInt(5,20)*100;
-  const original = precioFinal/(1-p/100);
-  const correcta = `$${fmt(original)}`;
-  const distractores = [`$${fmt(original+100)}`, `$${fmt(original-100)}`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Después de un descuento del ${p}%, unos tenis cuestan $${precioFinal}. ¿Cuál era su precio original?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${precioFinal} ÷ ${1-p/100} = ${fmt(original)}`
-  };
+  const p = elegir([20,25,30,40]), pf = randInt(5,20)*100, orig = pf/(1-p/100);
+  const correcta = `$${fmt(orig)}`;
+  const distractores = [`$${fmt(orig+100)}`, `$${fmt(orig-100)}`];
+  return {enunciado:`Tras descuento del ${p}%, unos tenis cuestan $${pf}. ¿Precio original?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${pf} ÷ ${1-p/100} = ${fmt(orig)}`};
 }
-
 function gEXANI_DosPrendas(){
   const p1 = randInt(5,15)*100, d1 = elegir([20,30,40]);
   const p2 = randInt(3,10)*100, d2 = elegir([10,20,25]), d3 = elegir([5,10,15]);
   const total = p1*(1-d1/100) + p2*(1-d2/100)*(1-d3/100);
   const correcta = `$${fmt(total)}`;
   const distractores = [`$${fmt(total+50)}`, `$${fmt(total-50)}`];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `Una chamarra de $${p1} tiene ${d1}% de descuento. Un suéter de $${p2} tiene ${d2}% de descuento y, sobre ese precio, un ${d3}% adicional. ¿Cuánto se paga por las dos prendas?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `Chamarra: ${p1}×${1-d1/100}=${fmt(p1*(1-d1/100))}; suéter: ${p2}×${1-d2/100}×${1-d3/100}=${fmt(p2*(1-d2/100)*(1-d3/100))}; total ${fmt(total)}`
-  };
+  return {enunciado:`Chamarra $${p1} con ${d1}% desc. Suéter $${p2} con ${d2}% y luego ${d3}%. ¿Total?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${fmt(p1*(1-d1/100))} + ${fmt(p2*(1-d2/100)*(1-d3/100))} = ${fmt(total)}`};
 }
-
 function gEXANI_Metro(){
-  const total = randInt(400,1200);
-  const p1 = elegir([20,30,40]);
-  const p2 = elegir([30,45,50]);
+  const total = randInt(400,1200), p1 = elegir([20,30,40]), p2 = elegir([30,45,50]);
   const res = total*p1/100*p2/100;
   const correcta = String(fmt(res));
   const distractores = [String(fmt(total*p1/100)), String(fmt(total*p2/100))];
-  const opciones = shuffle([correcta, ...distractores]);
-  return {
-    enunciado: `En una empresa trabajan ${total} personas. El ${p1}% usa transporte público y, de estas, el ${p2}% usa el metro. ¿Cuántas personas usan el metro?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: `${total} × ${p1/100} × ${p2/100} = ${fmt(res)}`
-  };
+  return {enunciado:`${total} personas. ${p1}% usa transporte público, de estos ${p2}% usa metro. ¿Cuántos usan metro?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:`${total}×${p1/100}×${p2/100} = ${fmt(res)}`};
 }
-
 function gEXANI_TablaAprobados(){
-  // Generar 3 grupos con distintos porcentajes
   const grupos = ['A','B','C'].map(g=>{
-    const total = randInt(30,60);
-    const aprob = randInt(15,total-5);
+    const total = randInt(30,60), aprob = randInt(15,total-5);
     return {g, total, aprob, pct: aprob/total*100};
   });
-  const mejor = grupos.reduce((a,b)=> a.pct > b.pct ? a : b);
+  const mejor = grupos.reduce((a,b)=> a.pct>b.pct ? a : b);
   const correcta = `Grupo ${mejor.g}`;
   const distractores = grupos.filter(x=>x.g!==mejor.g).map(x=>`Grupo ${x.g}`);
-  const opciones = shuffle([correcta, ...distractores]);
   const detalle = grupos.map(x=>`${x.g}: ${x.aprob}/${x.total} = ${x.pct.toFixed(1)}%`).join(' · ');
-  return {
-    enunciado: `En la tabla están los alumnos que presentaron un examen en cada grupo y los que lo aprobaron. ¿Cuál grupo tuvo el mayor porcentaje de aprobados?`,
-    tipo: 'radio',
-    opciones,
-    respuesta: correcta,
-    solucion: detalle
-  };
+  return {enunciado:`¿Cuál grupo tuvo el mayor porcentaje de aprobados?`,
+    tipo:'radio', opciones:shuffle([correcta,...distractores]), respuesta:correcta,
+    solucion:detalle};
 }
 
-/* ============ RENDER ============ */
-function renderCard(q, data){
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.dataset.q = q;
-  card.dataset.type = data.tipo;
+const EXAMEN4 = [
+  {gen:gPAA_PorcentajeCanasta, badge:'PAA'},
+  {gen:gPAA_EsElPorcentaje, badge:'PAA'},
+  {gen:gPAA_DescuentoCertificado, badge:'PAA'},
+  {gen:gPAA_Reprobaron, badge:'PAA'},
+  {gen:gEXANI_PrecioOriginal, badge:'EXANI II'},
+  {gen:gEXANI_DosPrendas, badge:'EXANI II'},
+  {gen:gEXANI_Metro, badge:'EXANI II'},
+  {gen:gEXANI_TablaAprobados, badge:'EXANI II'}
+];
 
-  let opcionesHTML = '';
-  if(data.tipo === 'radio'){
-    opcionesHTML = `<div class="opts">${
-      data.opciones.map(op=>`<label><input type="radio" name="q${q}" value="${op}"> ${op}</label>`).join('')
-    }</div>`;
-  } else {
-    opcionesHTML = `<input type="text" placeholder="Tu respuesta">`;
-  }
-
-  card.innerHTML = `
-    <div class="q"><span class="num">${q}.</span>${data.enunciado}</div>
-    ${opcionesHTML}
-    <div class="actions">
-      <button onclick="revisar(this)">Revisar</button>
-      <button onclick="toggleSol(this)">Ver solución</button>
-      <span class="feedback"></span>
-    </div>
-    <div class="solution"><b>Respuesta:</b> ${data.respuesta}<br>${data.solucion}</div>
-  `;
-  respuestas[q] = data;
-  return card;
-}
-
-function renderPractica(){
-  const cont = document.getElementById('practica');
-  cont.innerHTML = '';
-  const generadores = [
-    gPorcentajeDe, gPorcentajeDe, gPorcentajeDe, gPorcentajeDe,
-    gQuePorcentaje, gQuePorcentaje, gQuePorcentaje, gQuePorcentaje,
-    gTotalDesdeParte, gTotalDesdeParte, gTotalDesdeParte, gTotalDesdeParte,
-    gAumento, gAumento, gDescuento, gDescuento,
-    gDosBajas, gDosSubidas, gDosSubidas, gDosCambios
-  ];
-  generadores.forEach((gen, i)=> cont.appendChild(renderCard(i+1, gen())));
-}
-
-function renderExamen(){
-  const cont = document.getElementById('examen');
-  cont.innerHTML = '';
-  const generadores = [
-    {gen: gPAA_PorcentajeCanasta, badge: 'PAA'},
-    {gen: gPAA_EsElPorcentaje, badge: 'PAA'},
-    {gen: gPAA_DescuentoCertificado, badge: 'PAA'},
-    {gen: gPAA_Reprobaron, badge: 'PAA'},
-    {gen: gEXANI_PrecioOriginal, badge: 'EXANI II'},
-    {gen: gEXANI_DosPrendas, badge: 'EXANI II'},
-    {gen: gEXANI_Metro, badge: 'EXANI II'},
-    {gen: gEXANI_TablaAprobados, badge: 'EXANI II'}
-  ];
-  generadores.forEach((g, i)=>{
+function renderClase4(){
+  const contP = document.getElementById('practica4');
+  const contE = document.getElementById('examen4');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[4].respuestas = {};
+  ORDEN4.forEach((nombre, i)=> contP.appendChild(renderCard(4, i+1, GEN4[nombre]())));
+  EXAMEN4.forEach((g, i)=>{
     const q = 21 + i;
-    const card = renderCard(q, g.gen());
-    const qDiv = card.querySelector('.q');
+    const card = renderCard(4, q, g.gen());
     const badge = document.createElement('span');
-    badge.className = 'badge' + (g.badge === 'EXANI II' ? ' exani' : '');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
     badge.textContent = g.badge;
-    qDiv.appendChild(badge);
-    cont.appendChild(card);
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
   });
 }
 
-/* ============ VALIDACIÓN ============ */
-function normalizarTexto(s){
-  return String(s).toLowerCase()
-    .replace(/\s+/g,'')
-    .replace(/[$]/g,'')
-    .replace(/%/g,'')
-    .replace(/,/g,'')
-    .trim();
-}
-
-function extraerNumero(s){
-  const m = s.match(/-?\d+(\.\d+)?/);
-  return m ? parseFloat(m[0]) : NaN;
-}
-
-function revisar(btn){
-  const card = btn.closest('.card');
-  const q = card.dataset.q;
-  const tipo = card.dataset.type;
-  const data = respuestas[q];
-  const fb = card.querySelector('.feedback');
-  let correcto = false;
-
-  if(tipo === 'text'){
-    const input = card.querySelector('input[type=text]');
-    const val = normalizarTexto(input.value);
-    const resp = normalizarTexto(data.respuesta);
-    if(!val){ fb.textContent = 'Escribe tu respuesta.'; fb.className='feedback warn'; return; }
-    const numVal = extraerNumero(val);
-    const numResp = extraerNumero(resp);
-    correcto = (val === resp) || (!isNaN(numVal) && !isNaN(numResp) && Math.abs(numVal - numResp) < 0.01);
-    input.classList.toggle('correct-highlight', correcto);
-    input.classList.toggle('wrong-highlight', !correcto);
-  } else {
-    const sel = card.querySelector('input[type=radio]:checked');
-    if(!sel){ fb.textContent = 'Selecciona una opción.'; fb.className='feedback warn'; return; }
-    correcto = normalizarTexto(sel.value) === normalizarTexto(data.respuesta);
-  }
-
-  if(correcto){ aciertos.add(q); fb.textContent='✓ ¡Correcto!'; fb.className='feedback ok'; }
-  else { aciertos.delete(q); fb.textContent='✗ Inténtalo de nuevo'; fb.className='feedback bad'; }
-  actualizarScore();
-}
-
-function toggleSol(btn){ btn.closest('.card').querySelector('.solution').classList.toggle('show'); }
-
-function revisarTodo(){
-  document.querySelectorAll('.card').forEach(c=>revisar(c.querySelector('.actions button')));
-  alert(`Revisión completa: ${aciertos.size} / ${TOTAL} correctos.\n${aciertos.size===TOTAL ? '¡Perfecto! 🎉' : 'Revisa los marcados en rojo.'}`);
-}
-
-function mostrarTodas(){ document.querySelectorAll('.solution').forEach(s=>s.classList.add('show')); }
-
-function limpiarTodo(){
-  document.querySelectorAll('input[type=text]').forEach(i=>{i.value=''; i.classList.remove('correct-highlight','wrong-highlight');});
-  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
-  document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';});
-  aciertos.clear(); actualizarScore();
-}
-
-function actualizarScore(){
-  document.getElementById('score').textContent = `Aciertos: ${aciertos.size} / ${TOTAL}`;
-}
-
-function generarTodo(){
-  respuestas = {};
-  aciertos.clear();
-  renderPractica();
-  renderExamen();
-  actualizarScore();
-  document.querySelectorAll('input[type=text]').forEach(inp=>{
+/* ============ ARRANQUE ============ */
+function generarTodo(n){
+  estado[n].aciertos.clear();
+  if(n === 1) renderClase1();
+  if(n === 2) renderClase2();
+  if(n === 3) renderClase3();
+  if(n === 4) renderClase4();
+  actualizarScore(n);
+  // Enter en inputs de texto
+  document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
-      if(e.key === 'Enter') revisar(inp.closest('.card').querySelector('.actions button'));
+      if(e.key === 'Enter') revisar(n, inp.closest('.card').querySelector('.actions button'));
     });
   });
-  window.scrollTo({top:0, behavior:'smooth'});
 }
 
-generarTodo();
+// Generar todas las clases al cargar
+[1,2,3,4].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
