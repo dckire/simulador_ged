@@ -130,6 +130,7 @@
   <button onclick="cambiarClase(2, this)">Clase 2 · Múltiplos</button>
   <button onclick="cambiarClase(3, this)">Clase 3 · Razones</button>
   <button onclick="cambiarClase(4, this)">Clase 4 · Porcentajes</button>
+  <button onclick="cambiarClase(5, this)">Clase 5 · MCM y MCD</button>
 </div>
 
 <div class="wrap">
@@ -193,7 +194,21 @@
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica4"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen4"></div></section>
   </div>
-
+  
+  <!-- ===== CLASE 5 ===== -->
+  <div class="pane" id="pane5">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score5">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(5)">Revisar todo</button>
+      <button onclick="mostrarTodas(5)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(5)">Limpiar</button>
+      <button onclick="generarTodo(5)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica5"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen5"></div></section>
+  </div>
 </div>
 
 <footer>
@@ -208,7 +223,8 @@ const estado = {
   1: {aciertos:new Set(), respuestas:{}},
   2: {aciertos:new Set(), respuestas:{}},
   3: {aciertos:new Set(), respuestas:{}},
-  4: {aciertos:new Set(), respuestas:{}}
+  4: {aciertos:new Set(), respuestas:{}},
+  5: {aciertos:new Set(), respuestas:{}}
 };
 
 /* ===== UTILIDADES ===== */
@@ -1093,6 +1109,335 @@ function renderClase4(){
   });
 }
 
+/* ============ CLASE 5: MCM Y MCD ============ */
+const GEN5 = {};
+
+/* --- Utilidades MCM y MCD --- */
+function calcularMCD(a, b){
+  while(b !== 0){ const t = b; b = a % b; a = t; }
+  return a;
+}
+function calcularMCM(a, b){
+  return a * b / calcularMCD(a, b);
+}
+function calcularMCD3(a, b, c){
+  return calcularMCD(calcularMCD(a, b), c);
+}
+function calcularMCM3(a, b, c){
+  return calcularMCM(calcularMCM(a, b), c);
+}
+function factorizarExp(n){
+  let x = n, f = [];
+  for(let p=2;p<=x;p++){ while(x%p===0){ f.push(p); x/=p; } }
+  const conteo = {};
+  f.forEach(p=>conteo[p]=(conteo[p]||0)+1);
+  return Object.entries(conteo).map(([p,e])=> e===1?p:`${p}^${e}`).join(' · ');
+}
+
+/* --- Práctica directa 1-8: MCM de dos números --- */
+GEN5.gMCM2 = () => {
+  const a = randInt(4,20), b = randInt(4,20);
+  const mcm = calcularMCM(a, b);
+  return {
+    enunciado: `Calcula el mcm de ${a} y ${b}.`,
+    tipo: 'text',
+    respuesta: String(mcm),
+    solucion: `mcm(${a}, ${b}) = ${mcm}`
+  };
+};
+
+GEN5.gMCM2b = () => {
+  const a = randInt(6,24), b = randInt(6,24);
+  const mcm = calcularMCM(a, b);
+  return {
+    enunciado: `Calcula el mcm de ${a} y ${b}.`,
+    tipo: 'text',
+    respuesta: String(mcm),
+    solucion: `mcm(${a}, ${b}) = ${mcm}`
+  };
+};
+
+/* --- Práctica directa 5-8: MCD de dos números --- */
+GEN5.gMCD2 = () => {
+  const a = randInt(6,30), b = randInt(6,30);
+  const mcd = calcularMCD(a, b);
+  return {
+    enunciado: `Calcula el MCD de ${a} y ${b}.`,
+    tipo: 'text',
+    respuesta: String(mcd),
+    solucion: `MCD(${a}, ${b}) = ${mcd}`
+  };
+};
+
+GEN5.gMCD2b = () => {
+  const a = randInt(10,40), b = randInt(10,40);
+  const mcd = calcularMCD(a, b);
+  return {
+    enunciado: `Calcula el MCD de ${a} y ${b}.`,
+    tipo: 'text',
+    respuesta: String(mcd),
+    solucion: `MCD(${a}, ${b}) = ${mcd}`
+  };
+};
+
+/* --- Práctica directa 9-12: MCM y MCD de 3 números --- */
+GEN5.gMCM_MCD_3 = () => {
+  const a = randInt(6,18), b = randInt(6,24), c = randInt(6,30);
+  const mcm = calcularMCM3(a, b, c);
+  const mcd = calcularMCD3(a, b, c);
+  return {
+    enunciado: `Calcula el mcm y el MCD de ${a}, ${b} y ${c}.`,
+    tipo: 'text',
+    respuesta: `mcm=${mcm}, MCD=${mcd}`,
+    solucion: `mcm(${a},${b},${c}) = ${mcm} · MCD(${a},${b},${c}) = ${mcd}`
+  };
+};
+
+/* --- Práctica directa 13-20: Problemas de aplicación --- */
+GEN5.gProblemaMCM = () => {
+  // Dos eventos que coinciden
+  const a = randInt(4,12), b = randInt(4,15);
+  const mcm = calcularMCM(a, b);
+  return {
+    enunciado: `Un semáforo cambia cada ${a} segundos y otro cada ${b} segundos. Si cambian juntos ahora, ¿en cuántos segundos volverán a coincidir?`,
+    tipo: 'text',
+    respuesta: `${mcm} segundos`,
+    solucion: `mcm(${a}, ${b}) = ${mcm} segundos`
+  };
+};
+
+GEN5.gProblemaMCD = () => {
+  // Cortar en tramos iguales
+  const a = randInt(2,6)*12, b = randInt(2,6)*18;
+  const mcd = calcularMCD(a, b);
+  return {
+    enunciado: `Dos listones de ${a} cm y ${b} cm se cortan en tramos iguales lo más largos posible sin que sobre. ¿Cuánto mide cada tramo?`,
+    tipo: 'text',
+    respuesta: `${mcd} cm`,
+    solucion: `MCD(${a}, ${b}) = ${mcd} cm`
+  };
+};
+
+GEN5.gProblemaMCM_Dias = () => {
+  const a = randInt(3,10), b = randInt(4,12), c = randInt(2,8);
+  const mcm = calcularMCM3(a, b, c);
+  return {
+    enunciado: `Tres personas visitan a su abuela cada ${a}, ${b} y ${c} días. Si hoy coincidieron, ¿dentro de cuántos días volverán a coincidir?`,
+    tipo: 'text',
+    respuesta: `${mcm} días`,
+    solucion: `mcm(${a}, ${b}, ${c}) = ${mcm} días`
+  };
+};
+
+GEN5.gProblemaMCD_Bolsas = () => {
+  const a = randInt(2,5)*10, b = randInt(2,5)*15;
+  const mcd = calcularMCD(a, b);
+  const bolsas = (a + b) / mcd;
+  return {
+    enunciado: `Se tienen ${a} dulces y ${b} chocolates para repartir en bolsas iguales sin que sobre. ¿Cuántas bolsas se pueden hacer como máximo?`,
+    tipo: 'text',
+    respuesta: `${bolsas} bolsas`,
+    solucion: `MCD(${a}, ${b}) = ${mcd} → ${a/mcd} + ${b/mcd} = ${bolsas} bolsas`
+  };
+};
+
+GEN5.gProblemaMCM_Autobuses = () => {
+  const a = randInt(8,15), b = randInt(10,20);
+  const mcm = calcularMCM(a, b);
+  return {
+    enunciado: `Dos autobuses salen cada ${a} y ${b} minutos. Si salieron juntos a las 6:00, ¿en cuántos minutos volverán a salir juntos?`,
+    tipo: 'text',
+    respuesta: `${mcm} minutos`,
+    solucion: `mcm(${a}, ${b}) = ${mcm} minutos`
+  };
+};
+
+GEN5.gProblemaMCD_Equipos = () => {
+  const a = randInt(2,6)*8, b = randInt(2,6)*12;
+  const mcd = calcularMCD(a, b);
+  return {
+    enunciado: `Hay ${a} niños y ${b} niñas. Se quieren formar equipos mixtos iguales lo más grandes posible. ¿Cuántos equipos se forman?`,
+    tipo: 'text',
+    respuesta: `${mcd} equipos`,
+    solucion: `MCD(${a}, ${b}) = ${mcd} equipos`
+  };
+};
+
+GEN5.gProblemaMCM_Compras = () => {
+  const a = randInt(4,10), b = randInt(6,12);
+  const mcm = calcularMCM(a, b);
+  return {
+    enunciado: `Ana compra pan cada ${a} días y leche cada ${b} días. Si hoy compró ambos, ¿en cuántos días volverá a comprar ambos?`,
+    tipo: 'text',
+    respuesta: `${mcm} días`,
+    solucion: `mcm(${a}, ${b}) = ${mcm} días`
+  };
+};
+
+/* --- Orden de la práctica directa --- */
+const ORDEN5 = [
+  'gMCM2', 'gMCM2', 'gMCM2b', 'gMCM2b',
+  'gMCD2', 'gMCD2', 'gMCD2b', 'gMCD2b',
+  'gMCM_MCD_3', 'gMCM_MCD_3', 'gMCM_MCD_3', 'gMCM_MCD_3',
+  'gProblemaMCM', 'gProblemaMCD', 'gProblemaMCM_Dias', 'gProblemaMCD_Bolsas',
+  'gProblemaMCM_Autobuses', 'gProblemaMCD_Equipos', 'gProblemaMCM_Compras', 'gProblemaMCD'
+];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA_MCM_Exp(){
+  const p1 = randInt(1,3), p2 = randInt(1,3), p3 = randInt(1,2);
+  const q1 = randInt(1,3), q2 = randInt(1,2), q3 = randInt(1,2);
+  const base = [2, 3, 5];
+  const expP = [p1, p2, p3];
+  const expQ = [q1, q2, q3];
+  const expMCM = base.map((_, i)=> Math.max(expP[i], expQ[i]));
+  const P = base.map((b,i)=> `${b}^${expP[i]}`).join(' · ');
+  const Q = base.map((b,i)=> `${b}^${expQ[i]}`).join(' · ');
+  const correcta = base.map((b,i)=> `${b}^${expMCM[i]}`).join(' · ');
+  const distractores = [
+    base.map((b,i)=> `${b}^${Math.min(expP[i], expQ[i])}`).join(' · '),
+    base.map((b,i)=> `${b}^${Math.max(expP[i], expQ[i]) + 1}`).join(' · '),
+    base.map((b,i)=> `${b}^${expP[i]}`).join(' · ')
+  ];
+  return {
+    enunciado: `Si P = ${P} y Q = ${Q}, ¿cuál es el mínimo común múltiplo?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `mcm = ${correcta}`
+  };
+}
+
+function gPAA_Multiplo6y15(){
+  const k = randInt(2,5);
+  const correcta = String(30 * k);
+  const distractores = [String(30*k + 5), String(30*k - 5), String(30*k + 10)];
+  return {
+    enunciado: `¿Cuál de los siguientes números es múltiplo de 6 y de 15?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `mcm(6,15) = 30. ${correcta} = 30 × ${k}`
+  };
+}
+
+function gPAA_MCM_Exp2(){
+  const p1 = randInt(1,3), p2 = randInt(1,3), p3 = randInt(1,2);
+  const q1 = randInt(1,3), q2 = randInt(1,2), q3 = randInt(1,2);
+  const base = [2, 3, 5, 7];
+  const expP = [p1, p2, p3, 0];
+  const expQ = [q1, q2, q3, randInt(1,3)];
+  const expMCM = base.map((_, i)=> Math.max(expP[i], expQ[i]));
+  const P = base.map((b,i)=> expP[i] ? `${b}^${expP[i]}` : '').filter(Boolean).join(' · ');
+  const Q = base.map((b,i)=> expQ[i] ? `${b}^${expQ[i]}` : '').filter(Boolean).join(' · ');
+  const correcta = base.map((b,i)=> expMCM[i] ? `${b}^${expMCM[i]}` : '').filter(Boolean).join(' · ');
+  const distractores = [
+    base.map((b,i)=> `${b}^${Math.min(expP[i], expQ[i])}`).filter(x=>!x.includes('^0')).join(' · '),
+    base.map((b,i)=> `${b}^${Math.max(expP[i], expQ[i])}`).join(' · '),
+    base.map((b,i)=> `${b}^${Math.max(expP[i], expQ[i]) + 1}`).join(' · ')
+  ];
+  return {
+    enunciado: `Si P = ${P} y Q = ${Q}, ¿cuál es el mínimo común múltiplo?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `mcm = ${correcta}`
+  };
+}
+
+function gPAA_Coincidencia(){
+  const a = randInt(6,12), b = randInt(8,16);
+  const mcm = calcularMCM(a, b);
+  const correcta = String(mcm);
+  const distractores = [String(mcm + a), String(mcm - b), String(a * b)];
+  return {
+    enunciado: `Selene visita a su abuela cada ${a} días y María cada ${b} días. Si hoy coincidieron, ¿dentro de cuántos días volverán a coincidir?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `mcm(${a}, ${b}) = ${mcm} días`
+  };
+}
+
+function gEXANI_MCD_Exp(){
+  const base = [2, 3, 5];
+  const expA = [randInt(1,3), randInt(1,2), randInt(1,2)];
+  const expB = [randInt(1,3), randInt(1,2), randInt(1,2)];
+  const expMCD = base.map((_, i)=> Math.min(expA[i], expB[i]));
+  const A = base.map((b,i)=> `${b}^${expA[i]}`).join(' × ');
+  const B = base.map((b,i)=> `${b}^${expB[i]}`).join(' × ');
+  const correcta = base.map((b,i)=> expMCD[i] ? `${b}^${expMCD[i]}` : '').filter(Boolean).join(' × ');
+  const distractores = [
+    base.map((b,i)=> `${b}^${Math.max(expA[i], expB[i])}`).join(' × '),
+    base.map((b,i)=> `${b}^${expA[i]}`).join(' × '),
+    base.map((b,i)=> `${b}^${expMCD[i] + 1}`).join(' × ')
+  ];
+  return {
+    enunciado: `Si A = ${A} y B = ${B}, ¿cuál es el máximo común divisor de A y B?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `MCD = ${correcta}`
+  };
+}
+
+function gEXANI_Listones(){
+  const a = randInt(2,4)*42, b = randInt(2,4)*63;
+  const mcd = calcularMCD(a, b);
+  const correcta = `${mcd} cm`;
+  const distractores = [`${mcd*2} cm`, `${mcd/2} cm`, `${a+b} cm`];
+  return {
+    enunciado: `Dos listones de ${a} cm y ${b} cm se cortan en tramos iguales lo más largos posible sin que sobre. ¿Cuánto mide cada tramo?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `MCD(${a}, ${b}) = ${mcd} cm`
+  };
+}
+
+function gEXANI_MCM_MCD(){
+  const mcm = randInt(2,6)*30, mcd = randInt(1,5)*3, a = 15;
+  const b = mcm * mcd / a;
+  const correcta = String(b);
+  const distractores = [String(b*2), String(b/2), String(b+3)];
+  return {
+    enunciado: `El mcm de dos números es ${mcm} y su MCD es ${mcd}. Si uno de los números es ${a}, ¿cuál es el otro?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `mcm × MCD = a × b → ${mcm} × ${mcd} = ${a} × ${b} → b = ${b}`
+  };
+}
+
+const EXAMEN5 = [
+  {gen: gPAA_MCM_Exp, badge: 'PAA'},
+  {gen: gPAA_Multiplo6y15, badge: 'PAA'},
+  {gen: gPAA_Coincidencia, badge: 'PAA'},
+  {gen: gPAA_MCM_Exp2, badge: 'PAA'},
+  {gen: gEXANI_Listones, badge: 'EXANI II'},
+  {gen: gEXANI_MCD_Exp, badge: 'EXANI II'},
+  {gen: gEXANI_MCM_MCD, badge: 'EXANI II'},
+  {gen: gEXANI_Listones, badge: 'EXANI II'}
+];
+
+/* --- Render de Clase 5 --- */
+function renderClase5(){
+  const contP = document.getElementById('practica5');
+  const contE = document.getElementById('examen5');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[5].respuestas = {};
+  ORDEN5.forEach((nombre, i)=> contP.appendChild(renderCard(5, i+1, GEN5[nombre]())));
+  EXAMEN5.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(5, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -1100,6 +1445,7 @@ function generarTodo(n){
   if(n === 2) renderClase2();
   if(n === 3) renderClase3();
   if(n === 4) renderClase4();
+  if(n === 5) renderClase4();
   actualizarScore(n);
   // Enter en inputs de texto
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
@@ -1110,7 +1456,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar
-[1,2,3,4].forEach(n => generarTodo(n));
+[1,2,3,4,5].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
