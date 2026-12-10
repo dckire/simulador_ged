@@ -2284,7 +2284,7 @@ function generarTodo(n){
   if(n === 4) renderClase4();
   if(n === 5) renderClase5();
   if(n === 6) renderClase6();
-  if(n === 7) renderClase7();   // ← NUEVO
+  if(n === 7) renderClase7();
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -2293,7 +2293,7 @@ function generarTodo(n){
   });
 }
 
-// Generar todas las clases al cargar
+// Generar todas las clases al cargar //
 [1,2,3,4,5,6,7].forEach(n => generarTodo(n));
 </script>
 </body>
