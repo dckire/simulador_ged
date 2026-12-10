@@ -131,7 +131,8 @@
   <button onclick="cambiarClase(3, this)">Clase 3 · Razones</button>
   <button onclick="cambiarClase(4, this)">Clase 4 · Porcentajes</button>
   <button onclick="cambiarClase(5, this)">Clase 5 · MCM y MCD</button>
-  <button onclick="cambiarClase(6, this)">Clase 6 · Fracciones</button>
+  <button onclick="cambiarClase(6, this)">Clase 6 · Fracciones +/−</button>
+  <button onclick="cambiarClase(7, this)">Clase 7 · Fracciones ×/÷</button>
 </div>
 
 <div class="wrap">
@@ -221,6 +222,21 @@
       <button onclick="generarTodo(6)">🔄 Nuevos ejercicios</button>
       <button onclick="window.print()">Imprimir</button>
     </div>
+      <!-- ===== CLASE 7 ===== -->
+  <div class="pane" id="pane7">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score7">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(7)">Revisar todo</button>
+      <button onclick="mostrarTodas(7)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(7)">Limpiar</button>
+      <button onclick="generarTodo(7)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica7"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen7"></div></section>
+  </div>
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica6"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen6"></div></section>
   </div>
@@ -236,9 +252,10 @@ const estado = {
   1: {aciertos:new Set(), respuestas:{}},
   2: {aciertos:new Set(), respuestas:{}},
   3: {aciertos:new Set(), respuestas:{}},
- 4: {aciertos:new Set(), respuestas:{}},
-    5: {aciertos:new Set(), respuestas:{}},
-  6: {aciertos:new Set(), respuestas:{}}
+  4: {aciertos:new Set(), respuestas:{}},
+  5: {aciertos:new Set(), respuestas:{}},
+  6: {aciertos:new Set(), respuestas:{}},
+  7: {aciertos:new Set(), respuestas:{}}
 };
 
 /* ===== UTILIDADES ===== */
@@ -1867,6 +1884,397 @@ function renderClase6(){
 }
 
   
+/* ============ CLASE 7: FRACCIONES 2 (MULTIPLICACIÓN Y DIVISIÓN) ============ */
+const GEN7 = {};
+
+/* --- Utilidades (reutiliza mcdF, simplificarFrac, fracStr de Clase 6) --- */
+function multiplicarFrac(a, b, c, d){
+  return simplificarFrac(a*c, b*d);
+}
+function dividirFrac(a, b, c, d){
+  return simplificarFrac(a*d, b*c);
+}
+
+/* --- Práctica directa 1-4: multiplicación de fracciones --- */
+GEN7.gMultFrac = () => {
+  const a = randInt(1,9), b = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  return {
+    enunciado: `${a}/${b} × ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c}/${d} = (${a}×${c})/(${b}×${d}) = ${n}/${m}`
+  };
+};
+
+GEN7.gMultEnteroFrac = () => {
+  const a = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  const [n, m] = simplificarFrac(a*c, d);
+  return {
+    enunciado: `${a} × ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a} × ${c}/${d} = ${a*c}/${d} = ${n}/${m}`
+  };
+};
+
+GEN7.gMultFrac2 = () => {
+  const a = randInt(1,9), b = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  return {
+    enunciado: `${a}/${b} × ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c}/${d} = ${n}/${m}`
+  };
+};
+
+GEN7.gMultMixto = () => {
+  const entero = randInt(1,4), num = randInt(1,5), den = randInt(2,6);
+  const a = randInt(1,5), b = randInt(2,6);
+  const imp = mixtoAImpropio(entero, num, den);
+  const [n, m] = multiplicarFrac(imp, den, a, b);
+  return {
+    enunciado: `${entero} ${num}/${den} × ${a}/${b}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${entero} ${num}/${den} = ${imp}/${den}; ${imp}/${den} × ${a}/${b} = ${n}/${m}`
+  };
+};
+
+/* --- Práctica directa 5-10: división de fracciones --- */
+GEN7.gDivFrac = () => {
+  const a = randInt(1,9), b = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  if(c === 0) return GEN7.gDivFrac();
+  const [n, m] = dividirFrac(a, b, c, d);
+  return {
+    enunciado: `${a}/${b} ÷ ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${n}/${m}`
+  };
+};
+
+GEN7.gDivEnteroFrac = () => {
+  const a = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  const [n, m] = dividirFrac(a, 1, c, d);
+  return {
+    enunciado: `${a} ÷ ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a} ÷ ${c}/${d} = ${a} × ${d}/${c} = ${n}/${m}`
+  };
+};
+
+GEN7.gDivFracEntero = () => {
+  const a = randInt(1,9), b = randInt(2,9), c = randInt(2,9);
+  const [n, m] = dividirFrac(a, b, c, 1);
+  return {
+    enunciado: `${a}/${b} ÷ ${c}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} ÷ ${c} = ${a}/${b} × 1/${c} = ${n}/${m}`
+  };
+};
+
+GEN7.gDivFrac2 = () => {
+  const a = randInt(1,9), b = randInt(2,9), c = randInt(1,9), d = randInt(2,9);
+  if(c === 0) return GEN7.gDivFrac2();
+  const [n, m] = dividirFrac(a, b, c, d);
+  return {
+    enunciado: `${a}/${b} ÷ ${c}/${d}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} ÷ ${c}/${d} = ${n}/${m}`
+  };
+};
+
+/* --- Práctica directa 11-20: operaciones combinadas --- */
+GEN7.gMultDivCombinada = () => {
+  const a = randInt(1,7), b = randInt(2,8), c = randInt(1,7), d = randInt(2,8), e = randInt(1,7), f = randInt(2,8);
+  const [n1, m1] = multiplicarFrac(a, b, c, d);
+  const [n2, m2] = dividirFrac(n1, m1, e, f);
+  return {
+    enunciado: `${a}/${b} × ${c}/${d} ÷ ${e}/${f}`,
+    tipo: 'text',
+    respuesta: fracStr(n2, m2),
+    solucion: `${a}/${b} × ${c}/${d} = ${n1}/${m1}; ÷ ${e}/${f} = ${n2}/${m2}`
+  };
+};
+
+GEN7.gDivMultCombinada = () => {
+  const a = randInt(1,7), b = randInt(2,8), c = randInt(1,7), d = randInt(2,8), e = randInt(1,7), f = randInt(2,8);
+  const [n1, m1] = dividirFrac(a, b, c, d);
+  const [n2, m2] = multiplicarFrac(n1, m1, e, f);
+  return {
+    enunciado: `${a}/${b} ÷ ${c}/${d} × ${e}/${f}`,
+    tipo: 'text',
+    respuesta: fracStr(n2, m2),
+    solucion: `${a}/${b} ÷ ${c}/${d} = ${n1}/${m1}; × ${e}/${f} = ${n2}/${m2}`
+  };
+};
+
+GEN7.gMultMixtoFrac = () => {
+  const entero = randInt(1,4), num = randInt(1,5), den = randInt(2,6);
+  const a = randInt(1,5), b = randInt(2,6);
+  const imp = mixtoAImpropio(entero, num, den);
+  const [n, m] = multiplicarFrac(imp, den, a, b);
+  return {
+    enunciado: `${entero} ${num}/${den} × ${a}/${b}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${entero} ${num}/${den} = ${imp}/${den}; × ${a}/${b} = ${n}/${m}`
+  };
+};
+
+GEN7.gDivMixto = () => {
+  const entero = randInt(1,4), num = randInt(1,5), den = randInt(2,6);
+  const a = randInt(1,5), b = randInt(2,6);
+  const imp = mixtoAImpropio(entero, num, den);
+  const [n, m] = dividirFrac(imp, den, a, b);
+  return {
+    enunciado: `${entero} ${num}/${den} ÷ ${a}/${b}`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${entero} ${num}/${den} = ${imp}/${den}; ÷ ${a}/${b} = ${n}/${m}`
+  };
+};
+
+GEN7.gProblemaTerreno = () => {
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  return {
+    enunciado: `Un terreno mide ${a}/${b} de hectárea. Si se siembran ${c}/${d} del terreno, ¿qué parte de hectárea se siembra?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c}/${d} = ${n}/${m}`
+  };
+};
+
+GEN7.gProblemaBolsas = () => {
+  const a = randInt(2,8), b = randInt(2,5), c = randInt(2,10);
+  const [n, m] = dividirFrac(c, 1, a, b);
+  return {
+    enunciado: `¿Cuántas bolsas de ${a}/${b} de kilo se llenan con ${c} kilos de frijol?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${c} ÷ ${a}/${b} = ${c} × ${b}/${a} = ${n}/${m} bolsas`
+  };
+};
+
+GEN7.gProblemaReceta = () => {
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(2,4);
+  const [n, m] = multiplicarFrac(a, b, c, 1);
+  return {
+    enunciado: `Una receta usa ${a}/${b} de taza de azúcar. Si se hacen ${c} recetas, ¿cuánta azúcar se necesita?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c} = ${n}/${m}`
+  };
+};
+
+GEN7.gProblemaCuerda = () => {
+  const a = randInt(2,8), b = randInt(2,5), c = randInt(2,6), d = randInt(2,5);
+  const [n, m] = dividirFrac(a, b, c, d);
+  return {
+    enunciado: `Una cuerda de ${a}/${b} m se corta en tramos de ${c}/${d} m. ¿Cuántos tramos se obtienen?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} ÷ ${c}/${d} = ${n}/${m} tramos`
+  };
+};
+
+GEN7.gProblemaVelocidad = () => {
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(2,5), d = randInt(2,5);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  return {
+    enunciado: `Un ciclista recorre ${a}/${b} de km por minuto. ¿Cuánto recorre en ${c}/${d} de minuto?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c}/${d} = ${n}/${m} km`
+  };
+};
+
+GEN7.gProblemaMezcla = () => {
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = sumarFrac(a, b, c, d);
+  return {
+    enunciado: `Se mezclan ${a}/${b} de litro de jugo con ${c}/${d} de litro de agua. ¿Cuánto líquido hay?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} + ${c}/${d} = ${n}/${m}`
+  };
+};
+
+GEN7.gProblemaPizza = () => {
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  return {
+    enunciado: `De una pizza se comen ${a}/${b} y luego ${c}/${d} de lo que quedaba. ¿Qué parte de la pizza se comió en total?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${a}/${b} × ${c}/${d} = ${n}/${m}`
+  };
+};
+
+const ORDEN7 = [
+  'gMultFrac', 'gMultFrac', 'gMultEnteroFrac', 'gMultMixto',
+  'gDivFrac', 'gDivFrac', 'gDivEnteroFrac', 'gDivFracEntero',
+  'gMultDivCombinada', 'gDivMultCombinada', 'gMultMixtoFrac', 'gDivMixto',
+  'gProblemaTerreno', 'gProblemaBolsas', 'gProblemaReceta', 'gProblemaCuerda',
+  'gProblemaVelocidad', 'gProblemaMezcla', 'gProblemaPizza', 'gDivFrac'
+];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA_OperacionCompleja(){
+  const a = randInt(2,5), b = randInt(2,6), c = randInt(2,5), d = randInt(2,6);
+  const [n1, m1] = restarFrac(a, 1, b, 1);
+  const [n2, m2] = sumarFrac(a, 1, c, d);
+  const [n, m] = dividirFrac(n1, m1, n2, m2);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${n+1}/${m}`, `${n}/${m+1}`, `${n1}/${m2}`];
+  return {
+    enunciado: `¿Cuál es el resultado de la siguiente operación? (${a} − ${b}/${b}) / (${a} + ${c}/${d})`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${a} − ${b}/${b}) = ${n1}/${m1}; (${a} + ${c}/${d}) = ${n2}/${m2}; división = ${n}/${m}`
+  };
+}
+
+function gPAA_OperacionCompleja2(){
+  const a = randInt(2,5), b = randInt(2,6), c = randInt(2,5), d = randInt(2,6);
+  const [n1, m1] = restarFrac(a, 1, b, 1);
+  const [n2, m2] = sumarFrac(a, 1, c, d);
+  const [n, m] = dividirFrac(n1, m1, n2, m2);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${n+1}/${m}`, `${n}/${m+1}`, `${n1}/${m2}`];
+  return {
+    enunciado: `¿Cuál es el resultado de la siguiente operación? (${a} − ${b}/${b}) / (${a} + ${c}/${d})`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${a} − ${b}/${b}) = ${n1}/${m1}; (${a} + ${c}/${d}) = ${n2}/${m2}; división = ${n}/${m}`
+  };
+}
+
+function gPAA_Colchon(){
+  const precio = randInt(20,80)*100;
+  const num = randInt(1,5), den = randInt(2,9);
+  const pagado = precio * num / den;
+  const falta = precio - pagado;
+  const correcta = `$${Math.round(falta)}`;
+  const distractores = [`$${Math.round(pagado)}`, `$${Math.round(falta+100)}`, `$${Math.round(falta-100)}`];
+  return {
+    enunciado: `Un colchón cuesta $${precio}. Si Diego ya pagó ${num}/${den} partes de su precio, ¿cuánto le falta por pagar?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${precio} × ${num}/${den} = ${Math.round(pagado)}; ${precio} − ${Math.round(pagado)} = $${Math.round(falta)}`
+  };
+}
+
+function gPAA_Sueldo(){
+  const sueldo = randInt(20,80)*100;
+  const num = randInt(1,5), den = randInt(2,9);
+  const gastado = sueldo * num / den;
+  const queda = sueldo - gastado;
+  const correcta = `$${Math.round(queda)}`;
+  const distractores = [`$${Math.round(gastado)}`, `$${Math.round(queda+100)}`, `$${Math.round(queda-100)}`];
+  return {
+    enunciado: `Mario gana $${sueldo} a la quincena. Si se gastó ${num}/${den} partes de su sueldo, ¿cuánto dinero le quedó?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${sueldo} × ${num}/${den} = ${Math.round(gastado)}; ${sueldo} − ${Math.round(gastado)} = $${Math.round(queda)}`
+  };
+}
+
+function gEXANI_Terreno(){
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = multiplicarFrac(a, b, c, d);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${a+c}/${b+d}`, `${a+c}/${b*d}`, `${n*2}/${m*2}`];
+  return {
+    enunciado: `Un terreno mide ${a}/${b} de hectárea. Si se siembran ${c}/${d} del terreno, ¿qué parte de hectárea se siembra?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}/${b} × ${c}/${d} = ${n}/${m}`
+  };
+}
+
+function gEXANI_Bolsas(){
+  const a = randInt(2,8), b = randInt(2,5), c = randInt(2,10);
+  const [n, m] = dividirFrac(c, 1, a, b);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${n+1}/${m}`, `${n}/${m+1}`, `${c*a}/${b}`];
+  return {
+    enunciado: `¿Cuántas bolsas de ${a}/${b} de kilo se llenan con ${c} kilos de frijol?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${c} ÷ ${a}/${b} = ${c} × ${b}/${a} = ${n}/${m} bolsas`
+  };
+}
+
+function gEXANI_SumaFrac(){
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${a+c}/${b+d}`, `${a+c}/${b*d}`, `${n+1}/${m}`];
+  return {
+    enunciado: `¿Cuál es el resultado de ${a}/${b} + ${c}/${d}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}/${b} + ${c}/${d} = ${n}/${m}`
+  };
+}
+
+function gEXANI_DivFrac(){
+  const a = randInt(1,4), b = randInt(2,5), c = randInt(1,4), d = randInt(2,5);
+  const [n, m] = dividirFrac(a, b, c, d);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${n+1}/${m}`, `${n}/${m+1}`, `${a*c}/${b*d}`];
+  return {
+    enunciado: `¿Cuál es el resultado de ${a}/${b} ÷ ${c}/${d}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c} = ${n}/${m}`
+  };
+}
+
+const EXAMEN7 = [
+  {gen: gPAA_OperacionCompleja, badge: 'PAA'},
+  {gen: gPAA_Colchon, badge: 'PAA'},
+  {gen: gPAA_OperacionCompleja2, badge: 'PAA'},
+  {gen: gPAA_Sueldo, badge: 'PAA'},
+  {gen: gEXANI_Terreno, badge: 'EXANI II'},
+  {gen: gEXANI_Bolsas, badge: 'EXANI II'},
+  {gen: gEXANI_SumaFrac, badge: 'EXANI II'},
+  {gen: gEXANI_DivFrac, badge: 'EXANI II'}
+];
+
+/* --- Render de Clase 7 --- */
+function renderClase7(){
+  const contP = document.getElementById('practica7');
+  const contE = document.getElementById('examen7');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[7].respuestas = {};
+  ORDEN7.forEach((nombre, i)=> contP.appendChild(renderCard(7, i+1, GEN7[nombre]())));
+  EXAMEN7.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(7, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -1876,8 +2284,8 @@ function generarTodo(n){
   if(n === 4) renderClase4();
   if(n === 5) renderClase5();
   if(n === 6) renderClase6();
+  if(n === 7) renderClase7();   // ← NUEVO
   actualizarScore(n);
-  // Enter en inputs de texto
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
       if(e.key === 'Enter') revisar(n, inp.closest('.card').querySelector('.actions button'));
@@ -1886,7 +2294,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar
-[1,2,3,4,5,6].forEach(n => generarTodo(n));
+[1,2,3,4,5,6,7].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
