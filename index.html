@@ -133,6 +133,7 @@
   <button onclick="cambiarClase(5, this)">Clase 5 · MCM y MCD</button>
   <button onclick="cambiarClase(6, this)">Clase 6 · Fracciones +/−</button>
   <button onclick="cambiarClase(7, this)">Clase 7 · Fracciones ×/÷</button>
+  <button onclick="cambiarClase(8, this)">Clase 8 · Problemas fracciones</button>
 </div>
 
 <div class="wrap">
@@ -233,9 +234,18 @@
       <button onclick="generarTodo(7)">🔄 Nuevos ejercicios</button>
       <button onclick="window.print()">Imprimir</button>
     </div>
+
+      <!-- ===== CLASE 8 ===== -->
+  <div class="pane" id="pane8">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score8">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(8)">Revisar todo</button>
+      <button onclick="mostrarTodas(8)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(8)">Limpiar</button>
+      <button onclick="generarTodo(8)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
     
-    <section><h2>Práctica directa · 1 a 20</h2><div id="practica7"></div></section>
-    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen7"></div></section>
   </div>
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica6"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen6"></div></section>
@@ -255,7 +265,8 @@ const estado = {
   4: {aciertos:new Set(), respuestas:{}},
   5: {aciertos:new Set(), respuestas:{}},
   6: {aciertos:new Set(), respuestas:{}},
-  7: {aciertos:new Set(), respuestas:{}}
+  7: {aciertos:new Set(), respuestas:{}},
+  8: {aciertos:new Set(), respuestas:{}}
 };
 
 /* ===== UTILIDADES ===== */
@@ -2275,6 +2286,424 @@ function renderClase7(){
   });
 }
 
+/* ============ CLASE 8: PROBLEMAS CON FRACCIONES ============ */
+const GEN8 = {};
+
+/* --- Utilidades (reutiliza mcdF, simplificarFrac, fracStr, sumarFrac, restarFrac, multiplicarFrac, dividirFrac) --- */
+
+/* --- Práctica directa 1-8: fracción de una cantidad --- */
+GEN8.gFraccionDeCantidad = () => {
+  const total = randInt(2,20)*5;
+  const num = randInt(1,5), den = randInt(2,9);
+  if(total % den !== 0) return GEN8.gFraccionDeCantidad();
+  const parte = total * num / den;
+  return {
+    enunciado: `En un grupo de ${total} alumnos, ${num}/${den} son hombres. ¿Cuántos hombres hay?`,
+    tipo: 'text',
+    respuesta: `${parte} hombres`,
+    solucion: `${total} × ${num}/${den} = ${parte}`
+  };
+};
+
+GEN8.gCisternaLlena = () => {
+  const total = randInt(2,20)*50;
+  const num = randInt(1,4), den = randInt(2,6);
+  if(total % den !== 0) return GEN8.gCisternaLlena();
+  const litros = total * num / den;
+  return {
+    enunciado: `Una cisterna de ${total} litros está llena hasta ${num}/${den} de su capacidad. ¿Cuántos litros tiene?`,
+    tipo: 'text',
+    respuesta: `${litros} litros`,
+    solucion: `${total} × ${num}/${den} = ${litros}`
+  };
+};
+
+GEN8.gGastoLibro = () => {
+  const total = randInt(4,20)*50;
+  const num = randInt(1,5), den = randInt(2,9);
+  if(total % den !== 0) return GEN8.gGastoLibro();
+  const gasto = total * num / den;
+  const queda = total - gasto;
+  return {
+    enunciado: `Sofía tenía $${total} y gastó ${num}/${den} en un libro. ¿Cuánto dinero le quedó?`,
+    tipo: 'text',
+    respuesta: `$${queda}`,
+    solucion: `${total} × ${num}/${den} = ${gasto}; ${total} − ${gasto} = $${queda}`
+  };
+};
+
+GEN8.gDistanciaRecorrida = () => {
+  const total = randInt(2,10)*10;
+  const num = randInt(1,5), den = randInt(2,8);
+  if(total % den !== 0) return GEN8.gDistanciaRecorrida();
+  const rec = total * num / den;
+  return {
+    enunciado: `Un atleta debe recorrer ${total} km. Si lleva ${num}/${den} del recorrido, ¿cuántos km lleva?`,
+    tipo: 'text',
+    respuesta: `${rec} km`,
+    solucion: `${total} × ${num}/${den} = ${rec} km`
+  };
+};
+
+/* --- Práctica directa 5-8: total a partir de una parte --- */
+GEN8.gTotalDesdeFraccion = () => {
+  const num = randInt(1,5), den = randInt(2,9);
+  const parte = den * randInt(2,6);
+  const total = parte * den / num;
+  if(!Number.isInteger(total)) return GEN8.gTotalDesdeFraccion();
+  return {
+    enunciado: `Las ${num}/${den} partes de un grupo son ${parte} alumnos. ¿Cuántos alumnos tiene el grupo?`,
+    tipo: 'text',
+    respuesta: `${total} alumnos`,
+    solucion: `${parte} ÷ ${num}/${den} = ${parte} × ${den}/${num} = ${total}`
+  };
+};
+
+GEN8.gTotalDesdeFraccion2 = () => {
+  const num = randInt(1,4), den = randInt(2,6);
+  const parte = den * randInt(2,5);
+  const total = parte * den / num;
+  if(!Number.isInteger(total)) return GEN8.gTotalDesdeFraccion2();
+  return {
+    enunciado: `Un terreno mide ${num}/${den} de su longitud total, que son ${parte} metros. ¿Cuánto mide el terreno completo?`,
+    tipo: 'text',
+    respuesta: `${total} metros`,
+    solucion: `${parte} ÷ ${num}/${den} = ${total} metros`
+  };
+};
+
+GEN8.gQuincenaDesdeAhorro = () => {
+  const num = randInt(1,4), den = randInt(2,6);
+  if(num >= den) return GEN8.gQuincenaDesdeAhorro();
+  const queda = den * randInt(2,8);
+  const total = queda * den / (den - num);
+  if(!Number.isInteger(total)) return GEN8.gQuincenaDesdeAhorro();
+  const gasto = total * num / den;
+  const realQueda = total - gasto;
+  return {
+    enunciado: `Después de gastar ${num}/${den} de su quincena, a Jorge le quedan $${realQueda}. ¿Cuánto gana Jorge a la quincena?`,
+    tipo: 'text',
+    respuesta: `$${total}`,
+    solucion: `Le queda ${den-num}/${den} = $${realQueda}; total = ${realQueda} × ${den}/${den-num} = $${total}`
+  };
+};
+
+GEN8.gDistanciaTotal = () => {
+  const num = randInt(1,4), den = randInt(2,6);
+  if(num >= den) return GEN8.gDistanciaTotal();
+  const recorrido = den * randInt(2,8);
+  const total = recorrido * den / num;
+  if(!Number.isInteger(total)) return GEN8.gDistanciaTotal();
+  return {
+    enunciado: `Un viajero ha recorrido ${num}/${den} del trayecto, que son ${recorrido} km. ¿Cuál es la distancia total?`,
+    tipo: 'text',
+    respuesta: `${total} km`,
+    solucion: `${recorrido} ÷ ${num}/${den} = ${total} km`
+  };
+};
+
+/* --- Práctica directa 9-12: fracciones que quedan --- */
+GEN8.gPastelQueda = () => {
+  const a = randInt(1,4), b = randInt(5,9), c = randInt(1,4), d = randInt(5,9);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const [r1, r2] = restarFrac(1, 1, n, m);
+  return {
+    enunciado: `De un pastel, Rosa se comió ${a}/${b} y Juan ${c}/${d}. ¿Qué fracción del pastel queda?`,
+    tipo: 'text',
+    respuesta: fracStr(r1, r2),
+    solucion: `1 − ${a}/${b} − ${c}/${d} = ${r1}/${r2}`
+  };
+};
+
+GEN8.gHuertoQueda = () => {
+  const a = randInt(1,4), b = randInt(5,9), c = randInt(1,4), d = randInt(5,9);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const [r1, r2] = restarFrac(1, 1, n, m);
+  return {
+    enunciado: `Un huerto se reparte así: ${a}/${b} para tomate, ${c}/${d} para chile y el resto para maíz. ¿Qué fracción del huerto es maíz?`,
+    tipo: 'text',
+    respuesta: fracStr(r1, r2),
+    solucion: `1 − ${a}/${b} − ${c}/${d} = ${r1}/${r2}`
+  };
+};
+
+GEN8.gEscuelaNada = () => {
+  const a = randInt(1,4), b = randInt(5,9), c = randInt(1,3), d = randInt(4,9);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const [r1, r2] = restarFrac(1, 1, n, m);
+  return {
+    enunciado: `En una escuela, ${a}/${b} de los alumnos juega futbol y ${c}/${d} juega básquet; nadie juega los dos. ¿Qué fracción no juega ninguno?`,
+    tipo: 'text',
+    respuesta: fracStr(r1, r2),
+    solucion: `1 − ${a}/${b} − ${c}/${d} = ${r1}/${r2}`
+  };
+};
+
+GEN8.gPizzaQueda = () => {
+  const a = randInt(1,4), b = randInt(5,9), c = randInt(1,4), d = randInt(5,9);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const [r1, r2] = restarFrac(1, 1, n, m);
+  return {
+    enunciado: `De una pizza, Toño se comió ${a}/${b} y Lupe ${c}/${d}. ¿Qué fracción de la pizza queda?`,
+    tipo: 'text',
+    respuesta: fracStr(r1, r2),
+    solucion: `1 − ${a}/${b} − ${c}/${d} = ${r1}/${r2}`
+  };
+};
+
+/* --- Práctica directa 13-20: problemas combinados --- */
+GEN8.gGastoCombinado = () => {
+  const total = randInt(4,20)*50;
+  const num1 = randInt(1,4), den1 = randInt(2,5);
+  const num2 = randInt(1,3), den2 = randInt(2,5);
+  if(total % den1 !== 0) return GEN8.gGastoCombinado();
+  const gasto1 = total * num1 / den1;
+  const queda1 = total - gasto1;
+  if(queda1 % den2 !== 0) return GEN8.gGastoCombinado();
+  const gasto2 = queda1 * num2 / den2;
+  const quedaFinal = queda1 - gasto2;
+  return {
+    enunciado: `Laura tenía $${total}. Gastó ${num1}/${den1} en zapatos y ${num2}/${den2} de lo que le quedó en comida. ¿Cuánto dinero le quedó?`,
+    tipo: 'text',
+    respuesta: `$${quedaFinal}`,
+    solucion: `${total}×${num1}/${den1}=${gasto1}; queda ${queda1}; ×${num2}/${den2}=${gasto2}; queda $${quedaFinal}`
+  };
+};
+
+GEN8.gFrascos = () => {
+  const num = randInt(2,6), den = randInt(2,5);
+  const litros = num * randInt(3,8);
+  if(litros % num !== 0) return GEN8.gFrascos();
+  const frascos = litros * den / num;
+  return {
+    enunciado: `¿Cuántos frascos de ${num}/${den} de litro se llenan con ${litros} litros?`,
+    tipo: 'text',
+    respuesta: `${frascos} frascos`,
+    solucion: `${litros} ÷ ${num}/${den} = ${litros} × ${den}/${num} = ${frascos}`
+  };
+};
+
+GEN8.gKilos = () => {
+  const num = randInt(1,3), den = randInt(2,5);
+  const total = num * randInt(4,10);
+  const kilos = total * num / den;
+  return {
+    enunciado: `¿Cuántos kilos se obtienen si se compran ${total} bolsas de ${num}/${den} de kilo cada una?`,
+    tipo: 'text',
+    respuesta: `${kilos} kilos`,
+    solucion: `${total} × ${num}/${den} = ${kilos}`
+  };
+};
+
+GEN8.gRepartoPizza = () => {
+  const num = randInt(1,3), den = randInt(2,5);
+  const personas = randInt(2,6);
+  const [n, m] = dividirFrac(num, den, personas, 1);
+  return {
+    enunciado: `Se reparten ${num}/${den} de una pizza en partes iguales entre ${personas} personas. ¿Qué parte de la pizza le toca a cada una?`,
+    tipo: 'text',
+    respuesta: fracStr(n, m),
+    solucion: `${num}/${den} ÷ ${personas} = ${n}/${m}`
+  };
+};
+
+GEN8.gPaginas = () => {
+  const total = randInt(2,10)*20;
+  const num = randInt(1,4), den = randInt(2,6);
+  if(total % den !== 0) return GEN8.gPaginas();
+  const paginas = total * num / den;
+  return {
+    enunciado: `Un libro tiene ${total} páginas. Si se han leído ${num}/${den} del libro, ¿cuántas páginas se han leído?`,
+    tipo: 'text',
+    respuesta: `${paginas} páginas`,
+    solucion: `${total} × ${num}/${den} = ${paginas}`
+  };
+};
+
+GEN8.gTrozos = () => {
+  const num = randInt(1,3), den = randInt(2,5);
+  const total = num * randInt(4,10);
+  const trozos = total * den / num;
+  return {
+    enunciado: `¿Cuántos trozos de ${num}/${den} de metro se obtienen de ${total} metros de listón?`,
+    tipo: 'text',
+    respuesta: `${trozos} trozos`,
+    solucion: `${total} ÷ ${num}/${den} = ${total} × ${den}/${num} = ${trozos}`
+  };
+};
+
+const ORDEN8 = [
+  'gFraccionDeCantidad', 'gCisternaLlena', 'gGastoLibro', 'gDistanciaRecorrida',
+  'gTotalDesdeFraccion', 'gTotalDesdeFraccion2', 'gQuincenaDesdeAhorro', 'gDistanciaTotal',
+  'gPastelQueda', 'gHuertoQueda', 'gEscuelaNada', 'gPizzaQueda',
+  'gGastoCombinado', 'gFrascos', 'gKilos', 'gRepartoPizza',
+  'gPaginas', 'gTrozos', 'gGastoCombinado', 'gFrascos'
+];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA_Sueldo(){
+  const sueldo = randInt(20,80)*100;
+  const num = randInt(1,5), den = randInt(2,9);
+  const gastado = sueldo * num / den;
+  const queda = sueldo - gastado;
+  const correcta = `$${Math.round(queda)}`;
+  const distractores = [`$${Math.round(gastado)}`, `$${Math.round(queda+100)}`, `$${Math.round(queda-100)}`];
+  return {
+    enunciado: `Carlos gana $${sueldo} a la quincena. Si se gastó ${num}/${den} partes de su sueldo, ¿cuánto dinero le quedó?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${sueldo} × ${num}/${den} = ${Math.round(gastado)}; ${sueldo} − ${Math.round(gastado)} = $${Math.round(queda)}`
+  };
+}
+
+function gPAA_Colchon(){
+  const precio = randInt(20,80)*100;
+  const num = randInt(1,5), den = randInt(2,9);
+  const pagado = precio * num / den;
+  const falta = precio - pagado;
+  const correcta = `$${Math.round(falta)}`;
+  const distractores = [`$${Math.round(pagado)}`, `$${Math.round(falta+100)}`, `$${Math.round(falta-100)}`];
+  return {
+    enunciado: `Un colchón cuesta $${precio}. Si Andrea ya pagó ${num}/${den} partes de su precio, ¿cuánto le falta por pagar?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${precio} × ${num}/${den} = ${Math.round(pagado)}; ${precio} − ${Math.round(pagado)} = $${Math.round(falta)}`
+  };
+}
+
+function gPAA_SumaNumDen(){
+  const a = randInt(1,5), b = randInt(3,9), c = randInt(2,9), d = randInt(2,9);
+  const correcta = String(6);
+  const distractores = ['2','5','7'];
+  return {
+    enunciado: `Al numerador y al denominador de ${a}/${b} se le suma el mismo número y se obtiene una fracción equivalente a ${c}/${d}. ¿Cuál es ese número?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${a}+x)/(${b}+x) = ${c}/${d} → x = 6`
+  };
+}
+
+function gPAA_SumaNumDen2(){
+  const a = randInt(1,5), b = randInt(4,12);
+  const correcta = String(4);
+  const distractores = ['3','5','10'];
+  return {
+    enunciado: `Al numerador y al denominador de ${a}/${b} se le suma el mismo número y se obtiene una fracción equivalente a 1/2. ¿Cuál es ese número?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${a}+x)/(${b}+x) = 1/2 → x = 4`
+  };
+}
+
+function gEXANI_PipaLitros(){
+  const total = randInt(4,20)*100;
+  const num1 = randInt(1,3), den1 = randInt(2,5);
+  const num2 = randInt(1,2), den2 = randInt(2,4);
+  if(total % den1 !== 0) return gEXANI_PipaLitros();
+  const rep1 = total * num1 / den1;
+  const queda1 = total - rep1;
+  if(queda1 % den2 !== 0) return gEXANI_PipaLitros();
+  const rep2 = queda1 * num2 / den2;
+  const quedaFinal = queda1 - rep2;
+  const correcta = `${quedaFinal} litros`;
+  const distractores = [`${rep1} litros`, `${rep2} litros`, `${queda1} litros`];
+  return {
+    enunciado: `Una pipa lleva ${total} litros. En la mañana reparte ${num1}/${den1} y en la tarde, ${num2}/${den2} de lo que quedó. ¿Cuántos litros quedan?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${total}×${num1}/${den1}=${rep1}; queda ${queda1}; ×${num2}/${den2}=${rep2}; quedan ${quedaFinal}`
+  };
+}
+
+function gEXANI_Corredores(){
+  const num = randInt(1,4), den = randInt(2,6);
+  const total = den * randInt(5,12);
+  if(num >= den) return gEXANI_Corredores();
+  const llegaron = total * num / den;
+  const correcta = `${total} corredores`;
+  const distractores = [`${llegaron} corredores`, `${total-llegaron} corredores`, `${total+num} corredores`];
+  return {
+    enunciado: `En una carrera llegaron a la meta ${llegaron} corredores, que son ${num}/${den} de los que salieron. ¿Cuántos corredores salieron?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${llegaron} ÷ ${num}/${den} = ${llegaron} × ${den}/${num} = ${total}`
+  };
+}
+
+function gEXANI_GrupoDeportes(){
+  const a = randInt(1,3), b = randInt(4,9), c = randInt(1,2), d = randInt(3,9);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const [r1, r2] = restarFrac(1, 1, n, m);
+  const total = r2 * randInt(5,12);
+  const restantes = total * r1 / r2;
+  if(!Number.isInteger(restantes)) return gEXANI_GrupoDeportes();
+  const correcta = `${total} alumnos`;
+  const distractores = [`${restantes} alumnos`, `${total-r1} alumnos`, `${total+num} alumnos`];
+  return {
+    enunciado: `En un grupo, ${a}/${b} de los alumnos prefiere futbol, ${c}/${d} básquet y los ${restantes} restantes voleibol. ¿Cuántos alumnos hay?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Fracción restante = ${r1}/${r2}; ${restantes} ÷ ${r1}/${r2} = ${total} alumnos`
+  };
+}
+
+function gEXANI_Tinaco(){
+  const num1 = randInt(1,2), den1 = randInt(2,4);
+  const num2 = randInt(2,4), den2 = randInt(3,5);
+  if(num1/den1 >= num2/den2) return gEXANI_Tinaco();
+  const litros = randInt(2,6)*60;
+  const difFrac = [num2*den1 - num1*den2, den1*den2];
+  const [n, m] = simplificarFrac(difFrac[0], difFrac[1]);
+  if(n === 0) return gEXANI_Tinaco();
+  const capacidad = litros * m / n;
+  if(!Number.isInteger(capacidad)) return gEXANI_Tinaco();
+  const correcta = `${capacidad} litros`;
+  const distractores = [`${capacidad+litros} litros`, `${capacidad-litros} litros`, `${litros*2} litros`];
+  return {
+    enunciado: `Un tinaco está a ${num1}/${den1} de su capacidad. Si se le agregan ${litros} litros, queda a ${num2}/${den2}. ¿Cuál es la capacidad del tinaco?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Diferencia = ${n}/${m}; ${litros} ÷ ${n}/${m} = ${capacidad} litros`
+  };
+}
+
+const EXAMEN8 = [
+  {gen: gPAA_Sueldo, badge: 'PAA'},
+  {gen: gPAA_SumaNumDen, badge: 'PAA'},
+  {gen: gPAA_Colchon, badge: 'PAA'},
+  {gen: gPAA_SumaNumDen2, badge: 'PAA'},
+  {gen: gEXANI_PipaLitros, badge: 'EXANI II'},
+  {gen: gEXANI_Corredores, badge: 'EXANI II'},
+  {gen: gEXANI_GrupoDeportes, badge: 'EXANI II'},
+  {gen: gEXANI_Tinaco, badge: 'EXANI II'}
+];
+
+/* --- Render de Clase 8 --- */
+function renderClase8(){
+  const contP = document.getElementById('practica8');
+  const contE = document.getElementById('examen8');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[8].respuestas = {};
+  ORDEN8.forEach((nombre, i)=> contP.appendChild(renderCard(8, i+1, GEN8[nombre]())));
+  EXAMEN8.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(8, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -2285,6 +2714,7 @@ function generarTodo(n){
   if(n === 5) renderClase5();
   if(n === 6) renderClase6();
   if(n === 7) renderClase7();
+  if(n === 8) renderClase8();
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -2294,7 +2724,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar //
-[1,2,3,4,5,6,7].forEach(n => generarTodo(n));
+[1,2,3,4,5,6,7,8].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
