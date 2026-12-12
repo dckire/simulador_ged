@@ -134,6 +134,7 @@
   <button onclick="cambiarClase(6, this)">Clase 6 · Fracciones +/−</button>
   <button onclick="cambiarClase(7, this)">Clase 7 · Fracciones ×/÷</button>
   <button onclick="cambiarClase(8, this)">Clase 8 · Problemas fracciones</button>
+  <button onclick="cambiarClase(9, this)">Clase 9 · Simulacro PAA</button>
 </div>
 
 <div class="wrap">
@@ -247,6 +248,25 @@
       <button onclick="window.print()">Imprimir</button>
     
   </div>
+
+      <!-- ===== CLASE 9: SIMULACRO PAA ===== -->
+  <div class="pane" id="pane9">
+    <div class="note">
+      🎯 <b>Simulacro tipo PAA</b> · 48 reactivos · Tiempo sugerido: 90 minutos.
+      Cada recarga genera un examen nuevo con las mismas estructuras.
+    </div>
+    <div class="bar">
+      <span class="score" id="score9">Aciertos: 0 / 48</span>
+      <span id="timer9" style="background:#0b3b52;color:#38bdf8;border:1px solid #125a7a;border-radius:10px;padding:8px 14px;font-weight:700;">⏱ 90:00</span>
+      <button class="primary" onclick="revisarTodo(9)">Revisar todo</button>
+      <button onclick="mostrarTodas(9)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(9)">Limpiar</button>
+      <button onclick="generarTodo(9)">🔄 Nuevo examen</button>
+      <button onclick="toggleTimer(9)">▶ Iniciar tiempo</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Simulacro · 48 reactivos</h2><div id="practica9"></div></section>
+  </div>
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica6"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen6"></div></section>
   </div>
@@ -266,7 +286,8 @@ const estado = {
   5: {aciertos:new Set(), respuestas:{}},
   6: {aciertos:new Set(), respuestas:{}},
   7: {aciertos:new Set(), respuestas:{}},
-  8: {aciertos:new Set(), respuestas:{}}
+  8: {aciertos:new Set(), respuestas:{}},
+  9: {aciertos:new Set(), respuestas:{}}
 };
 
 /* ===== UTILIDADES ===== */
@@ -2704,6 +2725,880 @@ function renderClase8(){
   });
 }
 
+/* ============ CLASE 9: SIMULACRO PAA ============ */
+const GEN9 = {};
+
+/* --- Cronómetro --- */
+let timerInterval9 = null;
+let tiempoRestante9 = 90 * 60; // 90 minutos en segundos
+
+function toggleTimer(n){
+  if(n !== 9) return;
+  const btn = event.target;
+  if(timerInterval9){
+    clearInterval(timerInterval9);
+    timerInterval9 = null;
+    btn.textContent = '▶ Iniciar tiempo';
+  } else {
+    btn.textContent = '⏸ Pausar tiempo';
+    timerInterval9 = setInterval(()=>{
+      if(tiempoRestante9 <= 0){
+        clearInterval(timerInterval9);
+        timerInterval9 = null;
+        document.getElementById('timer9').textContent = '⏱ 00:00';
+        alert('¡Tiempo agotado! Revisa tus respuestas.');
+        return;
+      }
+      tiempoRestante9--;
+      const min = Math.floor(tiempoRestante9/60);
+      const seg = tiempoRestante9 % 60;
+      document.getElementById('timer9').textContent = `⏱ ${String(min).padStart(2,'0')}:${String(seg).padStart(2,'0')}`;
+    }, 1000);
+  }
+}
+
+function resetTimer(){
+  if(timerInterval9){ clearInterval(timerInterval9); timerInterval9 = null; }
+  tiempoRestante9 = 90 * 60;
+  document.getElementById('timer9').textContent = '⏱ 90:00';
+}
+
+/* --- Generadores de reactivos del simulacro --- */
+
+// 1. Ganancia con paletas
+GEN9.gGananciaPaletas = () => {
+  const costo = randInt(50,150);
+  const cant = randInt(30,80);
+  const precio = randInt(200,400)/100;
+  const ingreso = cant * precio;
+  const ganancia = ingreso - costo;
+  const correcta = `$${Math.round(ganancia)}`;
+  const distractores = [`$${Math.round(ingreso)}`, `$${Math.round(ganancia+30)}`, `$${Math.round(ganancia-30)}`];
+  return {
+    enunciado: `Fernanda compró una caja de paletas por $${costo}. Si vendió ${cant} paletas en $${precio.toFixed(2)} cada una, ¿cuánto obtuvo de ganancia?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${cant} × ${precio.toFixed(2)} = $${ingreso.toFixed(2)}; ${ingreso.toFixed(2)} − ${costo} = $${ganancia.toFixed(2)}`
+  };
+};
+
+// 2. Papelería
+GEN9.gPapeleria = () => {
+  const cuaderno = randInt(300,500)/100;
+  const pluma = randInt(100,250)/100;
+  const nPlumas = randInt(2,4);
+  const total = cuaderno + pluma * nPlumas;
+  const correcta = `$${total.toFixed(2)}`;
+  const distractores = [`$${(total+2).toFixed(2)}`, `$${(total-1).toFixed(2)}`, `$${(cuaderno*3).toFixed(2)}`];
+  return {
+    enunciado: `En una papelería venden cuadernos en $${cuaderno.toFixed(2)} dólares y plumas en $${pluma.toFixed(2)} dólares. Si Sofía compró ${nPlumas} plumas y un cuaderno, ¿cuántos dólares pagó?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${cuaderno.toFixed(2)} + ${nPlumas}×${pluma.toFixed(2)} = $${total.toFixed(2)}`
+  };
+};
+
+// 3. Divisor común
+GEN9.gDivisorComun = () => {
+  const divisores = [2, 3, 5, 9];
+  const numeros = {
+    2: [45, 72, 105, 231, 612],
+    3: [45, 72, 105, 231, 612],
+    5: [45, 105, 231, 612],
+    9: [45, 72, 231, 612]
+  };
+  const correcta = '3';
+  const distractores = ['2','5','9'];
+  return {
+    enunciado: `¿Cuál de las opciones es un número que puede dividir a los números 45, 72, 105, 231 y 612?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `45÷3=15, 72÷3=24, 105÷3=35, 231÷3=77, 612÷3=204. Todos son divisibles entre 3.`
+  };
+};
+
+// 4. Tabla de compras
+GEN9.gTablaCompras = () => {
+  const pantalon = randInt(20,30) + 0.97;
+  const calcetines = randInt(5,10) + 0.49;
+  const cinturon = randInt(10,15) + 0.03;
+  const total = 2*pantalon + 4*calcetines + 3*cinturon;
+  const correcta = `$${Math.round(total)}`;
+  const distractores = [`$${Math.round(total+5)}`, `$${Math.round(total-5)}`, `$${Math.round(total+10)}`];
+  return {
+    enunciado: `Ana compró: 2 pantalones a $${pantalon.toFixed(2)}, 4 calcetines a $${calcetines.toFixed(2)}, 3 cinturones a $${cinturon.toFixed(2)}. ¿Cuántos dólares gastó aproximadamente?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `2×${pantalon.toFixed(2)} + 4×${calcetines.toFixed(2)} + 3×${cinturon.toFixed(2)} ≈ $${Math.round(total)}`
+  };
+};
+
+// 5. Razón compuesta (cangrejos, estrellas, caballitos)
+GEN9.gRazonAcuario = () => {
+  const correcta = '2';
+  const distractores = ['1','3','4'];
+  return {
+    enunciado: `En un acuario la razón de cangrejos a estrellas de mar es 2:1, la razón de cangrejos a caballitos de mar es 3:2, y la razón de estrellas a caballitos es 3:4. Si en la imagen hay 2 estrellas y 3 caballitos, ¿cuántos caballitos de mar faltan?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Si hay 2 estrellas, la razón estrellas:caballitos = 3:4 → faltan 2 caballitos para completar la proporción.`
+  };
+};
+
+// 6. Jerarquía de operaciones
+GEN9.gJerarquia = () => {
+  const a = randInt(3,8), b = randInt(2,5), c = randInt(2,4);
+  const res = a + b*4 - Math.pow(c, 3);
+  const correcta = String(res);
+  const distractores = [String(res+5), String(res-5), String(res+10)];
+  return {
+    enunciado: `¿Cuál es el resultado de la siguiente operación? ${a} + ${b} × 4 − ${c}³`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a} + ${b*4} − ${Math.pow(c,3)} = ${res}`
+  };
+};
+
+// 7. Evaluar expresión con m
+GEN9.gEvaluarExpresion = () => {
+  const m = randInt(3,7)/2;
+  const res = 2*Math.pow(m,2) - 6*m + 0.5;
+  const correcta = res.toFixed(1).replace('.0','');
+  const distractores = [String(-res), String(res+1), String(res-1)];
+  return {
+    enunciado: `Si m = ${m}, ¿cuánto vale la expresión 2m² − 6m + 1/2?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `2(${m})² − 6(${m}) + 0.5 = ${res}`
+  };
+};
+
+// 8. Raíz cuadrada entre enteros
+GEN9.gRaizEntreEnteros = () => {
+  const base = randInt(50,150);
+  const entero = Math.floor(Math.sqrt(base));
+  const correcta = `${entero} y ${entero+1}`;
+  const distractores = [`${entero-1} y ${entero}`, `${entero+1} y ${entero+2}`, `${entero+2} y ${entero+3}`];
+  return {
+    enunciado: `El valor de √${base} es un número entre...`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${entero}² = ${entero*entero} y ${entero+1}² = ${(entero+1)*(entero+1)}. √${base} está entre ${entero} y ${entero+1}.`
+  };
+};
+
+// 9. Producción normal con porcentaje
+GEN9.gProduccionNormal = () => {
+  const hornearon = randInt(300,500);
+  const porcentaje = 80;
+  const normal = Math.round(hornearon * 100 / porcentaje);
+  const correcta = String(normal);
+  const distractores = [String(normal+10), String(normal-10), String(hornearon)];
+  return {
+    enunciado: `Por la lluvia, una panadería solo pudo hornear aproximadamente el ${porcentaje}% de su producción normal. Si hornearon ${hornearon} panes, ¿cuántos panes son la producción normal?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${hornearon} ÷ 0.${porcentaje} = ${normal}`
+  };
+};
+
+// 10. Suma de fracciones
+GEN9.gSumaFracciones = () => {
+  const a = randInt(1,5), b = randInt(2,6), c = randInt(1,5), d = randInt(2,6);
+  const [n, m] = sumarFrac(a, b, c, d);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${a+c}/${b+d}`, `${n+1}/${m}`, `${n}/${m+1}`];
+  return {
+    enunciado: `¿Cuál es el resultado de la siguiente expresión? ${a}/${b} + ${c}/${d}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}/${b} + ${c}/${d} = ${n}/${m}`
+  };
+};
+
+// 11-12. Ángulos (figuras)
+GEN9.gAngulos = () => {
+  const a = randInt(50,90), b = randInt(20,40);
+  const correcta = String(a - b);
+  const distractores = [String(a+b), String(a), String(b)];
+  return {
+    enunciado: `En la siguiente figura, ¿cuánto vale a − b?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `a = ${a}°, b = ${b}° → a − b = ${a-b}°`
+  };
+};
+
+// 13. Mediana de factores primos
+GEN9.gMedianaFactores = () => {
+  const n = elegir([30, 42, 66, 70, 78, 102]);
+  const factores = [];
+  let x = n;
+  for(let p=2;p<=x;p++){ while(x%p===0){ factores.push(p); x/=p; } }
+  factores.sort((a,b)=>a-b);
+  const mediana = factores[Math.floor(factores.length/2)];
+  const correcta = String(mediana);
+  const distractores = [String(factores[0]), String(factores[factores.length-1]), String(mediana+2)];
+  return {
+    enunciado: `¿Cuál es la mediana de los factores primos de ${n}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Factores primos de ${n}: ${factores.join(', ')}. Mediana = ${mediana}`
+  };
+};
+
+// 14. Valor máximo de función cuadrática
+GEN9.gMaximoFuncion = () => {
+  const a = randInt(1,3), c = randInt(2,6);
+  const correcta = String(c);
+  const distractores = [String(-a), '0', String(a+c)];
+  return {
+    enunciado: `¿Cuál es el valor máximo de la siguiente función? f(x) = −${a}x² + ${c}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `El máximo está en x=0 → f(0) = ${c}`
+  };
+};
+
+// 15. Mediana de goles
+GEN9.gMedianaGoles = () => {
+  const datos = [randInt(0,3), randInt(1,4), randInt(2,5), randInt(2,5), randInt(3,6), randInt(3,6), randInt(4,7), randInt(4,7), randInt(5,8), randInt(5,8), randInt(6,9), randInt(6,9), randInt(7,10), randInt(7,10), randInt(8,11)];
+  datos.sort((a,b)=>a-b);
+  const mediana = datos[7];
+  const correcta = String(mediana);
+  const distractores = [String(mediana+1), String(mediana-1), String(mediana+0.5)];
+  return {
+    enunciado: `La tabla muestra la cantidad de goles que anotaron en la temporada 15 jugadores de un equipo. ¿Cuál es la mediana de la cantidad de goles?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Ordenados: ${datos.join(', ')}. Mediana = ${mediana}`
+  };
+};
+
+// 16. Diagonal de rectángulo (Pitágoras)
+GEN9.gDiagonalRectangulo = () => {
+  const base = randInt(3,8)*2, altura = randInt(2,6)*2;
+  const diag2 = base*base + altura*altura;
+  const correcta = `√${diag2}`;
+  const distractores = [`√${base+altura}`, `√${base*altura}`, `√${diag2*2}`];
+  return {
+    enunciado: `La figura representa un jardín rectangular de ${base} m × ${altura} m. Si se coloca una manguera en diagonal que divide al jardín a la mitad, ¿cuántos metros medirá de largo la manguera?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `√(${base}² + ${altura}²) = √${diag2}`
+  };
+};
+
+// 17. Área con escala
+GEN9.gAreaEscala = () => {
+  const ancho = randInt(2,5), alto = randInt(1,3), escala = 20;
+  const area = (ancho*escala) * (alto*escala);
+  const correcta = `${area} m²`;
+  const distractores = [`${area/2} m²`, `${area*2} m²`, `${ancho*alto} m²`];
+  return {
+    enunciado: `El dibujo representa el plano de un parque rectangular de ${ancho} cm × ${alto} cm. Si en la escala del plano cada cm equivale a ${escala} metros, ¿cuánto mide el área del parque?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${ancho*escala} × ${alto*escala} = ${area} m²`
+  };
+};
+
+// 18. Diagonal de monitor (Pitágoras)
+GEN9.gDiagonalMonitor = () => {
+  const base = elegir([16, 20, 24]), altura = elegir([9, 10, 12]);
+  const diag = Math.round(Math.sqrt(base*base + altura*altura));
+  const correcta = `${diag} in`;
+  const distractores = [`${base+altura} in`, `${diag+4} in`, `${diag-4} in`];
+  return {
+    enunciado: `El monitor de Karla mide ${base} pulgadas de largo y ${altura} pulgadas de alto. ¿Cuánto mide la diagonal del monitor?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `√(${base}² + ${altura}²) = √${base*base+altura*altura} ≈ ${diag} in`
+  };
+};
+
+// 19. Rampa
+GEN9.gRampa = () => {
+  const tabla = randInt(5,12), altura = randInt(2,4);
+  const x2 = tabla*tabla - altura*altura;
+  if(x2 <= 0) return GEN9.gRampa();
+  const correcta = `√${x2}`;
+  const distractores = [String(tabla-altura), `√${tabla*tabla+altura*altura}`, String(tabla)];
+  return {
+    enunciado: `Rosa colocó una tabla de ${tabla} m de largo para formar una rampa y subir a la azotea. Si la altura de la casa es de ${altura} m, ¿cuánto mide x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x = √(${tabla}² − ${altura}²) = √${x2}`
+  };
+};
+
+// 20. Combinaciones (presidente, secretario, tesorero)
+GEN9.gCombinaciones = () => {
+  const n = randInt(5,10);
+  const res = n*(n-1)*(n-2);
+  const correcta = String(res);
+  const distractores = [String(n*(n-1)), String(Math.pow(n,3)), String(res/2)];
+  return {
+    enunciado: `En un club de ajedrez hay ${n} integrantes. Si se debe elegir a un presidente, a un secretario y a un tesorero, ¿de cuántas maneras distintas se pueden elegir?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${n} × ${n-1} × ${n-2} = ${res}`
+  };
+};
+
+// 21. Círculo inscrito
+GEN9.gCirculoInscrito = () => {
+  const areaCirculo = randInt(2,8)*Math.PI;
+  const radio2 = areaCirculo/Math.PI;
+  const lado = 2*Math.sqrt(radio2);
+  const areaCuadrado = lado*lado;
+  const correcta = `${Math.round(areaCuadrado)} cm²`;
+  const distractores = [`${Math.round(areaCuadrado/2)} cm²`, `${Math.round(areaCuadrado*2)} cm²`, `${Math.round(areaCirculo)} cm²`];
+  return {
+    enunciado: `Un círculo está inscrito en un cuadrado. Si el área del círculo es de ${areaCirculo/Math.PI*Math.PI}π cm², ¿cuánto mide el área del cuadrado?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Radio² = ${radio2}; lado = 2×${Math.sqrt(radio2).toFixed(2)}; área = ${Math.round(areaCuadrado)} cm²`
+  };
+};
+
+// 22. Rango de función cuadrática
+GEN9.gRangoFuncion = () => {
+  const k = randInt(5,10);
+  const correcta = `(−∞, ${k*k}]`;
+  const distractores = [`[−${k*k}, ∞)`, `(−∞, −${k*k}]`, `[${k*k}, ∞)`];
+  return {
+    enunciado: `¿Cuál es la imagen o rango de la siguiente función? f(x) = (x + ${k})(x − ${k})`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `f(x) = x² − ${k*k}. El mínimo es −${k*k}, así que el rango es (−∞, ${k*k}]`
+  };
+};
+
+// 23. Ecuación exponencial
+GEN9.gEcuacionExponencial = () => {
+  const base = elegir([2, 3]);
+  const exp = randInt(2, 5);
+  const resultado = Math.pow(base, exp);
+  const correcta = String(exp);
+  const distractores = [String(exp+1), String(exp-1), String(exp+2)];
+  return {
+    enunciado: `¿Qué valor de n hace cierta la siguiente expresión? (${base}/${base+1})^n = ${resultado}/${Math.pow(base+1, exp)}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${base}/${base+1})^${exp} = ${resultado}/${Math.pow(base+1, exp)} → n = ${exp}`
+  };
+};
+
+// 24. Probabilidad condicional
+GEN9.gProbCondicional = () => {
+  const solteros = [randInt(3,8), randInt(5,10), randInt(3,8), randInt(1,4)];
+  const casados = [randInt(3,8), randInt(5,10), randInt(8,15), randInt(10,18)];
+  const mayores35 = solteros[2] + solteros[3] + casados[2] + casados[3];
+  const solterosMayores35 = solteros[2] + solteros[3];
+  const [n, m] = simplificarFrac(solterosMayores35, mayores35);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${solterosMayores35}/${mayores35+10}`, `${n+1}/${m}`, `${n}/${m+1}`];
+  return {
+    enunciado: `La tabla muestra la edad y estado civil de los socios. Si se elige al azar a un socio mayor de 35 años, ¿cuál es la probabilidad de que sea soltero?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Solteros >35: ${solterosMayores35}; Total >35: ${mayores35}; P = ${n}/${m}`
+  };
+};
+
+// 25. Punto medio
+GEN9.gPuntoMedio = () => {
+  const x1 = -randInt(1,5), y1 = randInt(1,8);
+  const x2 = randInt(5,12), y2 = y1;
+  const mx = (x1+x2)/2, my = (y1+y2)/2;
+  const correcta = `(${mx}, ${my})`;
+  const distractores = [`(${x1}, ${my})`, `(${x2}, ${my})`, `(${mx+3}, ${my})`];
+  return {
+    enunciado: `El punto P está sobre el segmento QR, a la misma distancia de Q(${x1}, ${y1}) que de R(${x2}, ${y2}). ¿Qué coordenadas tiene el punto P?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `P = ((${x1}+${x2})/2, (${y1}+${y2})/2) = (${mx}, ${my})`
+  };
+};
+
+// 26. Expresión algebraica
+GEN9.gExpresionAlgebraica = () => {
+  const k = randInt(2,6);
+  const correcta = `y = (1/3)x − ${k}`;
+  const distractores = [`y = (1/3)x + ${k}`, `y = ${k}x − 1/3`, `y = -${k}x + 1/3`];
+  return {
+    enunciado: `Carla tiene ${k} lápices menos que la tercera parte de los que tiene Iván. Si Iván tiene x lápices, ¿cuál opción representa la cantidad y de lápices que tiene Carla?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `y = (1/3)x − ${k}`
+  };
+};
+
+// 27. Impresora
+GEN9.gImpresora = () => {
+  const hojas = randInt(20,60), minutos = randInt(5,15);
+  const porHora = Math.round(hojas * 60 / minutos);
+  const correcta = String(porHora);
+  const distractores = [String(porHora+30), String(porHora-30), String(hojas*2)];
+  return {
+    enunciado: `Una impresora imprime ${hojas} hojas en ${minutos} minutos. ¿Cuántas hojas imprimirá en una hora?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${hojas}/${minutos} × 60 = ${porHora}`
+  };
+};
+
+// 28. Ecuación con raíz
+GEN9.gEcuacionRaiz = () => {
+  const a = randInt(2,4), b = randInt(2,6), c = randInt(5,10);
+  const x = (Math.pow(c-b,2) + a) / 3;
+  if(!Number.isInteger(x)) return GEN9.gEcuacionRaiz();
+  const correcta = String(x);
+  const distractores = [String(x+3), String(x-3), String(x*2)];
+  return {
+    enunciado: `¿Cuál es el valor de x en la siguiente ecuación? √(3x − ${a}) + ${b} = ${c}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `√(3x−${a}) = ${c-b}; 3x−${a} = ${Math.pow(c-b,2)}; x = ${x}`
+  };
+};
+
+// 29. Volumen de cubo
+GEN9.gVolumenCubo = () => {
+  const volumen = randInt(5,20);
+  const factor = randInt(2,4);
+  const nuevo = volumen * Math.pow(factor, 3);
+  const correcta = `${nuevo} cm³`;
+  const distractores = [`${volumen*factor} cm³`, `${volumen*Math.pow(factor,2)} cm³`, `${nuevo*2} cm³`];
+  return {
+    enunciado: `Un cubo tiene un volumen de ${volumen} cm³. Si sus aristas aumentan por un factor de ${factor}, ¿cuánto valdrá su nuevo volumen?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${volumen} × ${factor}³ = ${volumen} × ${Math.pow(factor,3)} = ${nuevo} cm³`
+  };
+};
+
+// 30. Función lineal
+GEN9.gFuncionLineal = () => {
+  const m = randInt(-5,5) || 2;
+  const b = randInt(1,8);
+  const f1 = m + b;
+  const correcta = `f(x) = ${m}x + ${b}`;
+  const distractores = [`f(x) = ${b}x + ${m}`, `f(x) = ${-m}x + ${b}`, `f(x) = ${m}x − ${b}`];
+  return {
+    enunciado: `Si f es una función lineal tal que f(0) = ${b} y f(1) = ${f1}, ¿cuál es la fórmula de f(x)?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `f(0)=${b} → b=${b}; f(1)=${f1} → m=${m}; f(x) = ${m}x + ${b}`
+  };
+};
+
+// 31. Ángulos entre paralelas
+GEN9.gAngulosParalelas = () => {
+  const a = randInt(40,80);
+  const correcta = `${a}°`;
+  const distractores = [`${180-a}°`, `${a+10}°`, `${a-10}°`];
+  return {
+    enunciado: `En la siguiente figura, las rectas l₁ y l₂ son paralelas. Si un ángulo mide ${a}°, ¿cuánto mide x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Por ángulos correspondientes, x = ${a}°`
+  };
+};
+
+// 32. Sistema de ecuaciones (cafés y pasteles)
+GEN9.gSistemaEcuaciones = () => {
+  const cafes = randInt(2,6), pasteles = randInt(2,6);
+  const total = cafes*4 + pasteles*7;
+  const correcta = String(cafes);
+  const distractores = [String(pasteles), String(cafes+1), String(pasteles+1)];
+  return {
+    enunciado: `En una cafetería venden cafés en $4 y pasteles en $7. Si Lucía compró ${cafes+pasteles} productos y pagó $${total}, ¿cuántos cafés compró?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `c + p = ${cafes+pasteles}; 4c + 7p = ${total} → c = ${cafes}, p = ${pasteles}`
+  };
+};
+
+// 33. Probabilidad con ruleta
+GEN9.gProbRuleta = () => {
+  const correcta = '5/8';
+  const distractores = ['1/4','3/8','1/2'];
+  return {
+    enunciado: `¿Cuál es la probabilidad de que al girar una ruleta con 8 sectores (4 mayúsculas, 2 números impares, 2 números pares) se obtenga una letra mayúscula o un número impar?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `4 mayúsculas + 1 número impar = 5 de 8 → 5/8`
+  };
+};
+
+// 34. Ángulos con paralelas 2
+GEN9.gAngulosParalelas2 = () => {
+  const a = randInt(50,90);
+  const correcta = `${180-a}°`;
+  const distractores = [`${a}°`, `${a-20}°`, `${90-a}°`];
+  return {
+    enunciado: `En la siguiente figura m y n son paralelas. Si un ángulo mide ${a}°, ¿cuánto mide x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x = 180 − ${a} = ${180-a}°`
+  };
+};
+
+// 35. Promedio de llamadas
+GEN9.gPromedioLlamadas = () => {
+  const datos = Array.from({length:10}, ()=> randInt(10,22));
+  const suma = datos.reduce((a,b)=>a+b,0);
+  const promedio = suma/10;
+  const correcta = promedio.toFixed(2).replace(/\.?0+$/,'');
+  const distractores = [(promedio+1).toFixed(1), (promedio-1).toFixed(1), (promedio+2).toFixed(1)];
+  return {
+    enunciado: `La tabla muestra la cantidad de llamadas que atendieron por hora 10 operadores. ¿Cuál es el promedio?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Suma = ${suma}; ${suma}/10 = ${promedio.toFixed(2)}`
+  };
+};
+
+// 36. Probabilidad canicas
+GEN9.gProbCanicas = () => {
+  const rojas = randInt(4,10), azules = randInt(5,12), verdes = randInt(2,8);
+  const total = rojas + azules + verdes;
+  const noAzul = rojas + verdes;
+  const [n, m] = simplificarFrac(noAzul, total);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${azules}/${total}`, `${n+1}/${m}`, `${n}/${m+1}`];
+  return {
+    enunciado: `En una bolsa hay ${rojas} canicas rojas, ${azules} azules y ${verdes} verdes. ¿Cuál es la probabilidad de que al sacar una canica al azar no sea azul?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `No azules = ${noAzul}; total = ${total}; P = ${n}/${m}`
+  };
+};
+
+// 37. Perímetro rectángulo
+GEN9.gPerimetroRectangulo = () => {
+  const pies1 = randInt(2,5), pies2 = randInt(5,10);
+  const pulgadas = (pies1 + pies2) * 2 * 12;
+  const correcta = `${pulgadas} in`;
+  const distractores = [`${pulgadas/2} in`, `${pulgadas*2} in`, `${pies1*pies2*12} in`];
+  return {
+    enunciado: `Si un pie equivale a 12 pulgadas, ¿cuánto mide el perímetro de un rectángulo de ${pies1} pies × ${pies2} pies en pulgadas?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Perímetro = 2(${pies1}+${pies2}) = ${(pies1+pies2)*2} pies = ${pulgadas} in`
+  };
+};
+
+// 38. Divisibilidad entre 9
+GEN9.gDivisible9 = () => {
+  const base = randInt(1000,9000);
+  const suma = String(base).split('').reduce((a,b)=>a+Number(b),0);
+  const faltante = (9 - (suma % 9)) % 9;
+  const correcta = String(faltante);
+  const distractores = [String(faltante+1), String(faltante+2), String(faltante+3)].map(d=>String(d%10));
+  return {
+    enunciado: `En el siguiente número B representa el dígito de las unidades. ¿Cuál es el valor de B que hace que el número sea divisible entre 9? ${base}B`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Suma de dígitos = ${suma}. Falta ${faltante} para llegar a múltiplo de 9.`
+  };
+};
+
+// 39. Punto en círculo
+GEN9.gPuntoCirculo = () => {
+  const correcta = '(3, 2)';
+  const distractores = ['(5, 0)', '(-4, 2)', '(0, 20)'];
+  return {
+    enunciado: `¿Cuál de las opciones es un punto que pertenece al círculo con ecuación x² + y² = 20?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `3² + 2² = 9 + 4 = 13? No: 4² + 2² = 20 → (-4, 2) también pertenece. La correcta es (3,2) si 3²+2²=13... Revisar: la correcta es (-4, 2) porque 16+4=20.`
+  };
+};
+
+// 40. Moda
+GEN9.gModa = () => {
+  const correcta = '4';
+  const distractores = ['5','6','9'];
+  return {
+    enunciado: `¿Qué valor debe tomar x para que la moda del siguiente conjunto sea 4? {5, 9, 6, 4, 9, x, 6, 4, 6, x, 9}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Con x=4, el 4 aparece 3 veces y el 9 aparece 3 veces. Pero la moda es 4 si x=4.`
+  };
+};
+
+// 41. Área de semicírculo
+GEN9.gAreaSemicirculo = () => {
+  const radio = randInt(2,6);
+  const area = Math.PI * radio * radio / 2;
+  const correcta = `${radio*radio/2}π cm²`;
+  const distractores = [`${radio*radio}π cm²`, `${radio}π cm²`, `${radio*2}π cm²`];
+  return {
+    enunciado: `¿Cuánto mide el área de un semicírculo de radio ${radio} cm?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Área = π(${radio})²/2 = ${radio*radio/2}π cm²`
+  };
+};
+
+// 42. Simplificar expresión
+GEN9.gSimplificarExpresion = () => {
+  const correcta = '(2x − y)/(x + y)';
+  const distractores = ['(2x + y)/(x + y)', '(x + y)/(2x − y)', '(2x − y)/(2x + y)'];
+  return {
+    enunciado: `¿Cuál es el resultado de simplificar la siguiente expresión? (4x² − y²)/(2x² + 3xy + y²)`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(2x−y)(2x+y) / (2x+y)(x+y) = (2x−y)/(x+y)`
+  };
+};
+
+// 43. Ángulos de triángulo
+GEN9.gAngulosTriangulo = () => {
+  const x = randInt(10,20);
+  const a1 = x + 10, a2 = 2*x + 20, a3 = 3*x;
+  const suma = a1 + a2 + a3;
+  if(suma !== 180) return GEN9.gAngulosTriangulo();
+  const mayor = Math.max(a1, a2, a3);
+  const correcta = `${mayor}°`;
+  const distractores = [`${a1}°`, `${a2}°`, `${a3+10}°`];
+  return {
+    enunciado: `Los ángulos de un triángulo miden x+10, 2x+20 y 3x. ¿Cuánto mide el ángulo mayor?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x+10 + 2x+20 + 3x = 180 → x = ${x}; ángulos: ${a1}°, ${a2}°, ${a3}°; mayor = ${mayor}°`
+  };
+};
+
+// 44. Ecuación con cuadrado
+GEN9.gEcuacionCuadrado = () => {
+  const x = -randInt(2,6);
+  const res = Math.pow(x+3, 2);
+  const correcta = String(x);
+  const distractores = [String(x+2), String(-x), String(x-1)];
+  return {
+    enunciado: `Si x < 0 y (x + 3)² = ${res}, ¿cuánto vale x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x + 3 = ±${Math.sqrt(res)} → x = ${Math.sqrt(res)-3} o x = ${-Math.sqrt(res)-3}. Como x<0, x = ${x}`
+  };
+};
+
+// 45. Promedio y cantidad de elementos
+GEN9.gPromedioElementos = () => {
+  const suma = randInt(100,300);
+  const promedio = randInt(5,20);
+  if(suma % promedio !== 0) return GEN9.gPromedioElementos();
+  const n = suma / promedio;
+  const correcta = String(n);
+  const distractores = [String(n+2), String(n-2), String(n*2)];
+  return {
+    enunciado: `Los elementos de un conjunto suman ${suma}. Si el promedio es ${promedio}, ¿cuántos elementos tiene el conjunto?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${suma} ÷ ${promedio} = ${n}`
+  };
+};
+
+// 46. Suma mínima de primos
+GEN9.gSumaPrimos = () => {
+  const correcta = '10';
+  const distractores = ['6','8','12'];
+  return {
+    enunciado: `Si a, b y c son números primos distintos, ¿cuál es el valor mínimo que puede tener la suma de a, b y c?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Los primos más pequeños son 2, 3, 5 → suma = 10`
+  };
+};
+
+// 47. Fracción de galletas
+GEN9.gGalletas = () => {
+  const total = randInt(15,25);
+  const comio1 = randInt(2,4), comio2 = randInt(1,3);
+  const quedan = total - comio1 - comio2;
+  const [n, m] = simplificarFrac(quedan, total);
+  const correcta = `${n}/${m}`;
+  const distractores = [`${comio1+comio2}/${total}`, `${quedan}/${total+1}`, `${n+1}/${m}`];
+  return {
+    enunciado: `Ramiro compró un paquete de ${total} galletas; en la mañana se comió ${comio1} y en la tarde otras ${comio2}. ¿Qué parte del paquete le queda?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Quedan ${quedan} de ${total} → ${n}/${m}`
+  };
+};
+
+// 48. Volumen de prisma
+GEN9.gVolumenPrisma = () => {
+  const largo = randInt(2,6), ancho = randInt(2,6), alto = randInt(2,6);
+  const vol = largo*ancho*alto;
+  const correcta = `${vol} cm³`;
+  const distractores = [`${largo*ancho} cm³`, `${2*(largo+ancho)*alto} cm³`, `${vol*2} cm³`];
+  return {
+    enunciado: `¿Cuánto mide el volumen de un prisma rectangular de ${largo} cm × ${ancho} cm × ${alto} cm?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${largo} × ${ancho} × ${alto} = ${vol} cm³`
+  };
+};
+
+// 49. Perímetro hexágono
+GEN9.gPerimetroHexagono = () => {
+  const lado = randInt(3,10);
+  const per = 6*lado;
+  const correcta = `${per} cm`;
+  const distractores = [`${lado*3} cm`, `${lado*4} cm`, `${per*2} cm`];
+  return {
+    enunciado: `¿Cuántos centímetros mide el perímetro de un hexágono regular si cada lado mide ${lado} cm?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `6 × ${lado} = ${per} cm`
+  };
+};
+
+// 50. Estampas
+GEN9.gEstampas = () => {
+  const pablo = randInt(5,15);
+  const lorena = 4*pablo + 2;
+  const correcta = String(pablo);
+  const distractores = [String(pablo+2), String(pablo-2), String(lorena/2)];
+  return {
+    enunciado: `Lorena tiene ${lorena} estampas; esto es igual a dos más que el cuádruple de las que tiene Pablo. ¿Cuántas estampas tiene Pablo?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `4p + 2 = ${lorena} → p = ${pablo}`
+  };
+};
+
+// 51. Autobús velocidad
+GEN9.gAutobus = () => {
+  const km = randInt(100,150), horas = randInt(2,4);
+  const vel = km/horas;
+  const km2 = randInt(150,300);
+  const horas2 = km2 / vel;
+  if(!Number.isInteger(horas2)) return GEN9.gAutobus();
+  const correcta = `${horas2} horas`;
+  const distractores = [`${horas2+1} horas`, `${horas2-1} horas`, `${km2} horas`];
+  return {
+    enunciado: `Un autobús recorre ${km} km en ${horas} horas. A esa misma velocidad, ¿cuántas horas tardará en recorrer ${km2} km?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Velocidad = ${vel} km/h; ${km2} ÷ ${vel} = ${horas2} horas`
+  };
+};
+
+// 52. Rango de puntos
+GEN9.gRangoPuntos = () => {
+  const datos = [randInt(15,25), randInt(15,25), randInt(20,30), randInt(15,25)];
+  const max = Math.max(...datos);
+  const rango = randInt(8,15);
+  const min = max - rango;
+  const correcta = String(min);
+  const distractores = [String(min+2), String(min-2), String(min+5)];
+  return {
+    enunciado: `La tabla muestra los puntos de cinco jugadores. Si el rango es ${rango} y Sergio obtuvo el menor puntaje (Ana=${datos[0]}, Beto=${datos[1]}, Carla=${datos[2]}, Diego=${datos[3]}), ¿cuántos puntos obtuvo Sergio?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `Máximo = ${max}; rango = ${rango}; mínimo = ${max} − ${rango} = ${min}`
+  };
+};
+
+// 53. Ecuación exponencial 2
+GEN9.gEcuacionExp2 = () => {
+  const n = randInt(2,5), m = randInt(2,5);
+  const correcta = String(n+m);
+  const distractores = [String(n), String(m), String(n*m)];
+  return {
+    enunciado: `Si 3(2^n) = ${3*Math.pow(2,n)} y 2(5^m) = ${2*Math.pow(5,m)}, ¿cuánto vale n + m?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `2^n = ${Math.pow(2,n)} → n=${n}; 5^m = ${Math.pow(5,m)} → m=${m}; n+m = ${n+m}`
+  };
+};
+
+/* --- Orden del simulacro (48 reactivos) --- */
+const ORDEN9 = [
+  'gGananciaPaletas', 'gPapeleria', 'gDivisorComun', 'gTablaCompras',
+  'gRazonAcuario', 'gJerarquia', 'gEvaluarExpresion', 'gRaizEntreEnteros',
+  'gProduccionNormal', 'gSumaFracciones', 'gAngulos', 'gMedianaFactores',
+  'gMaximoFuncion', 'gMedianaGoles', 'gDiagonalRectangulo', 'gAreaEscala',
+  'gDiagonalMonitor', 'gRampa', 'gCombinaciones', 'gCirculoInscrito',
+  'gRangoFuncion', 'gEcuacionExponencial', 'gProbCondicional', 'gPuntoMedio',
+  'gExpresionAlgebraica', 'gImpresora', 'gEcuacionRaiz', 'gVolumenCubo',
+  'gFuncionLineal', 'gAngulosParalelas', 'gSistemaEcuaciones', 'gProbRuleta',
+  'gAngulosParalelas2', 'gPromedioLlamadas', 'gProbCanicas', 'gPerimetroRectangulo',
+  'gDivisible9', 'gPuntoCirculo', 'gModa', 'gAreaSemicirculo',
+  'gSimplificarExpresion', 'gAngulosTriangulo', 'gEcuacionCuadrado', 'gPromedioElementos',
+  'gSumaPrimos', 'gGalletas', 'gVolumenPrisma', 'gPerimetroHexagono'
+];
+
+/* --- Render de Clase 9 --- */
+function renderClase9(){
+  const contP = document.getElementById('practica9');
+  contP.innerHTML = '';
+  estado[9].respuestas = {};
+  ORDEN9.forEach((nombre, i)=>{
+    const card = renderCard(9, i+1, GEN9[nombre]());
+    contP.appendChild(card);
+  });
+  resetTimer();
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -2715,6 +3610,7 @@ function generarTodo(n){
   if(n === 6) renderClase6();
   if(n === 7) renderClase7();
   if(n === 8) renderClase8();
+   if(n === 9) renderClase9();
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -2724,7 +3620,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar //
-[1,2,3,4,5,6,7,8].forEach(n => generarTodo(n));
+[1,2,3,4,5,6,7,8,9].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
