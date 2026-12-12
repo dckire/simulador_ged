@@ -213,7 +213,7 @@
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica5"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen5"></div></section>
   </div>
-    <!-- ===== CLASE 6 ===== -->
+     <!-- ===== CLASE 6 ===== -->
   <div class="pane" id="pane6">
     <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
     <div class="bar">
@@ -224,7 +224,11 @@
       <button onclick="generarTodo(6)">🔄 Nuevos ejercicios</button>
       <button onclick="window.print()">Imprimir</button>
     </div>
-      <!-- ===== CLASE 7 ===== -->
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica6"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen6"></div></section>
+  </div>
+
+  <!-- ===== CLASE 7 ===== -->
   <div class="pane" id="pane7">
     <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
     <div class="bar">
@@ -235,8 +239,11 @@
       <button onclick="generarTodo(7)">🔄 Nuevos ejercicios</button>
       <button onclick="window.print()">Imprimir</button>
     </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica7"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen7"></div></section>
+  </div>
 
-      <!-- ===== CLASE 8 ===== -->
+  <!-- ===== CLASE 8 ===== -->
   <div class="pane" id="pane8">
     <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
     <div class="bar">
@@ -246,10 +253,12 @@
       <button onclick="limpiarTodo(8)">Limpiar</button>
       <button onclick="generarTodo(8)">🔄 Nuevos ejercicios</button>
       <button onclick="window.print()">Imprimir</button>
-    
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica8"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen8"></div></section>
   </div>
 
-      <!-- ===== CLASE 9: SIMULACRO PAA ===== -->
+  <!-- ===== CLASE 9: SIMULACRO PAA ===== -->
   <div class="pane" id="pane9">
     <div class="note">
       🎯 <b>Simulacro tipo PAA</b> · 48 reactivos · Tiempo sugerido: 90 minutos.
@@ -267,11 +276,6 @@
     </div>
     <section><h2>Simulacro · 48 reactivos</h2><div id="practica9"></div></section>
   </div>
-    <section><h2>Práctica directa · 1 a 20</h2><div id="practica6"></div></section>
-    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen6"></div></section>
-  </div>
-  
-</div>
 
 
 
@@ -3612,7 +3616,7 @@ function generarTodo(n){
   if(n === 6) renderClase6();
   if(n === 7) renderClase7();
   if(n === 8) renderClase8();
-  if(n === 9) renderClase9();  
+  if(n === 9) renderClase9();
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -3622,7 +3626,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar
-[1,2,3,4,5,6,7,8,9].forEach(n => generarTodo(n));   
+[1,2,3,4,5,6,7,8,9].forEach(n => generarTodo(n)); 
 </script>
 </body>
 </html>
