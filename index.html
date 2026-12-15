@@ -135,6 +135,7 @@
   <button onclick="cambiarClase(7, this)">Clase 7 · Fracciones ×/÷</button>
   <button onclick="cambiarClase(8, this)">Clase 8 · Problemas fracciones</button>
   <button onclick="cambiarClase(9, this)">Clase 9 · Simulacro PAA</button>
+  <button onclick="cambiarClase(10, this)">10 · Exponentes ×/÷</button>
 </div>
 
 <div class="wrap">
@@ -277,21 +278,30 @@
     <section><h2>Simulacro · 48 reactivos</h2><div id="practica9"></div></section>
   </div>
 
-
+  <!-- ===== CLASE 10: LEYES DE EXPONENTES ===== -->
+  <div class="pane" id="pane10">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score10">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(10)">Revisar todo</button>
+      <button onclick="mostrarTodas(10)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(10)">Limpiar</button>
+      <button onclick="generarTodo(10)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica10"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen10"></div></section>
+  </div>
 
 <script>
 /* ===== ESTADO GLOBAL ===== */
-const TOTAL = {1:28, 2:28, 3:28, 4:28, 5:28, 6:28, 7:28, 8:28, 9:48};
+const TOTAL = {1:28,2:28,3:28,4:28,5:28,6:28,7:28,8:28,9:48,10:28};
 const estado = {
-  1: {aciertos:new Set(), respuestas:{}},
-  2: {aciertos:new Set(), respuestas:{}},
-  3: {aciertos:new Set(), respuestas:{}},
-  4: {aciertos:new Set(), respuestas:{}},
-  5: {aciertos:new Set(), respuestas:{}},
-  6: {aciertos:new Set(), respuestas:{}},
-  7: {aciertos:new Set(), respuestas:{}},
-  8: {aciertos:new Set(), respuestas:{}},
-  9: {aciertos:new Set(), respuestas:{}}
+  1:{aciertos:new Set(),respuestas:{}}, 2:{aciertos:new Set(),respuestas:{}},
+  3:{aciertos:new Set(),respuestas:{}}, 4:{aciertos:new Set(),respuestas:{}},
+  5:{aciertos:new Set(),respuestas:{}}, 6:{aciertos:new Set(),respuestas:{}},
+  7:{aciertos:new Set(),respuestas:{}}, 8:{aciertos:new Set(),respuestas:{}},
+  9:{aciertos:new Set(),respuestas:{}}, 10:{aciertos:new Set(),respuestas:{}}
 };
 
 /* ===== UTILIDADES ===== */
@@ -3605,6 +3615,466 @@ function renderClase9(){
   resetTimer();
 }
 
+/* ============ CLASE 10: LEYES DE EXPONENTES 1 ============ */
+const GEN10 = {};
+
+/* --- Práctica directa 1-4: multiplicación de potencias misma base --- */
+GEN10.gMultMismaBase = () => {
+  const base = randInt(2,9);
+  const e1 = randInt(2,5), e2 = randInt(2,5);
+  const suma = e1 + e2;
+  return {
+    enunciado: `${base}^${e1} · ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${base}^${suma}`,
+    solucion: `${base}^${e1} · ${base}^${e2} = ${base}^(${e1}+${e2}) = ${base}^${suma}`
+  };
+};
+
+GEN10.gMultMismaBase2 = () => {
+  const base = elegir(['m','a','x','b','y']);
+  const e1 = randInt(2,6), e2 = randInt(2,6);
+  const suma = e1 + e2;
+  return {
+    enunciado: `${base}^${e1} · ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${base}^${suma}`,
+    solucion: `${base}^${e1} · ${base}^${e2} = ${base}^${suma}`
+  };
+};
+
+GEN10.gMult3Factores = () => {
+  const base = elegir(['b','a','x']);
+  const e1 = randInt(1,3), e2 = randInt(1,3), e3 = randInt(2,5);
+  const suma = e1 + e2 + e3;
+  return {
+    enunciado: `${base}^${e1} · ${base}^${e2} · ${base}^${e3}`,
+    tipo: 'text',
+    respuesta: `${base}^${suma}`,
+    solucion: `${base}^${e1} · ${base}^${e2} · ${base}^${e3} = ${base}^${suma}`
+  };
+};
+
+GEN10.gMultCoeficientes = () => {
+  const c1 = randInt(2,5), c2 = randInt(2,5);
+  const base = elegir(['y','x','a']);
+  const e1 = randInt(1,4), e2 = randInt(1,4);
+  const coef = c1*c2, exp = e1+e2;
+  return {
+    enunciado: `${c1}${base}^${e1} · ${c2}${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${coef}${base}^${exp}`,
+    solucion: `(${c1}×${c2})${base}^(${e1}+${e2}) = ${coef}${base}^${exp}`
+  };
+};
+
+/* --- Práctica directa 5-8: división de potencias misma base --- */
+GEN10.gDivMismaBase = () => {
+  const base = randInt(2,9);
+  const e1 = randInt(5,10), e2 = randInt(2,4);
+  const res = e1 - e2;
+  return {
+    enunciado: `${base}^${e1} / ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${base}^${res}`,
+    solucion: `${base}^${e1} ÷ ${base}^${e2} = ${base}^(${e1}−${e2}) = ${base}^${res}`
+  };
+};
+
+GEN10.gDivMismaBase2 = () => {
+  const base = elegir(['a','x','m','b']);
+  const e1 = randInt(6,12), e2 = randInt(2,4);
+  const res = e1 - e2;
+  return {
+    enunciado: `${base}^${e1} / ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${base}^${res}`,
+    solucion: `${base}^${e1} ÷ ${base}^${e2} = ${base}^${res}`
+  };
+};
+
+GEN10.gDivCoeficientes = () => {
+  const c1 = randInt(2,6)*5, c2 = randInt(2,5);
+  const coef = c1/c2;
+  const base = elegir(['x','a','y']);
+  const e1 = randInt(4,8), e2 = randInt(1,3);
+  const exp = e1 - e2;
+  return {
+    enunciado: `${c1}${base}^${e1} / ${c2}${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${coef}${base}^${exp}`,
+    solucion: `(${c1}÷${c2})${base}^(${e1}−${e2}) = ${coef}${base}^${exp}`
+  };
+};
+
+GEN10.gDivMultiVariables = () => {
+  const c1 = randInt(2,6), c2 = randInt(2,4);
+  const e1 = randInt(3,6), e2 = randInt(1,3);
+  const f1 = randInt(3,6), f2 = randInt(1,3);
+  const expA = e1-e2, expB = f1-f2;
+  return {
+    enunciado: `${c1}a^${e1}b^${f1} / ${c2}a^${e2}b^${f2}`,
+    tipo: 'text',
+    respuesta: `${c1/c2}a^${expA}b^${expB}`,
+    solucion: `${c1}÷${c2} = ${c1/c2}; a^(${e1}−${e2}) = a^${expA}; b^(${f1}−${f2}) = b^${expB}`
+  };
+};
+
+/* --- Práctica directa 9-12: potencia de producto --- */
+GEN10.gPotenciaProducto = () => {
+  const a = randInt(2,5), b = randInt(2,5), exp = randInt(2,3);
+  return {
+    enunciado: `${a}^${exp} · ${b}^${exp}`,
+    tipo: 'text',
+    respuesta: `(${a*b})^${exp}`,
+    solucion: `${a}^${exp} · ${b}^${exp} = (${a}×${b})^${exp} = ${a*b}^${exp}`
+  };
+};
+
+GEN10.gPotenciaProducto2 = () => {
+  const a = randInt(2,5), b = randInt(2,5), exp = randInt(2,3);
+  const res = Math.pow(a*b, exp);
+  return {
+    enunciado: `${a}^${exp} · ${b}^${exp}`,
+    tipo: 'text',
+    respuesta: `${res}`,
+    solucion: `(${a}×${b})^${exp} = ${a*b}^${exp} = ${res}`
+  };
+};
+
+GEN10.gPotenciaProducto3 = () => {
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  return {
+    enunciado: `a^${exp} · b^${exp}`,
+    tipo: 'text',
+    respuesta: `(ab)^${exp}`,
+    solucion: `a^${exp} · b^${exp} = (ab)^${exp}`
+  };
+};
+
+GEN10.gPotenciaProducto4 = () => {
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const res = Math.pow(a*b, exp);
+  return {
+    enunciado: `${a}^${exp} · ${b}^${exp}`,
+    tipo: 'text',
+    respuesta: `${res}`,
+    solucion: `(${a}×${b})^${exp} = ${a*b}^${exp} = ${res}`
+  };
+};
+
+/* --- Práctica directa 13-20: aplicaciones y simplificación --- */
+GEN10.gSimplificarProducto = () => {
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const res = Math.pow(a*b, exp);
+  return {
+    enunciado: `${a}^${exp} · ${b}^${exp}`,
+    tipo: 'text',
+    respuesta: `${res}`,
+    solucion: `(${a}×${b})^${exp} = ${a*b}^${exp} = ${res}`
+  };
+};
+
+GEN10.gSimplificarDivision = () => {
+  const base = randInt(2,5), e1 = randInt(4,7), e2 = randInt(1,3);
+  const exp = e1-e2;
+  const res = Math.pow(base, exp);
+  return {
+    enunciado: `${base}^${e1} / ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${base}^${exp} = ${res}`,
+    solucion: `${base}^${e1} ÷ ${base}^${e2} = ${base}^${exp} = ${res}`
+  };
+};
+
+GEN10.gSimplificarDivision2 = () => {
+  const base = randInt(2,5), e1 = randInt(4,7), e2 = randInt(1,3);
+  const exp = e1-e2;
+  const res = Math.pow(base, exp);
+  return {
+    enunciado: `${base}^${e1} / ${base}^${e2}`,
+    tipo: 'text',
+    respuesta: `${res}`,
+    solucion: `${base}^${e1} ÷ ${base}^${e2} = ${base}^${exp} = ${res}`
+  };
+};
+
+GEN10.gSimplificarProducto2 = () => {
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const res = Math.pow(a*b, exp);
+  return {
+    enunciado: `${a}^${exp} · ${b}^${exp}`,
+    tipo: 'text',
+    respuesta: `${res}`,
+    solucion: `(${a}×${b})^${exp} = ${a*b}^${exp} = ${res}`
+  };
+};
+
+GEN10.gExponenteVariable = () => {
+  const base = elegir(['a','b','x','y']);
+  const exp1 = randInt(2,4), exp2 = randInt(1,3);
+  const suma = exp1 + exp2;
+  return {
+    enunciado: `${base}^${exp1} · ${base}^${exp2}`,
+    tipo: 'text',
+    respuesta: `${base}^${suma}`,
+    solucion: `${base}^${exp1} · ${base}^${exp2} = ${base}^${suma}`
+  };
+};
+
+GEN10.gExponenteVariable2 = () => {
+  const base = elegir(['a','b','x','y']);
+  const exp1 = randInt(5,8), exp2 = randInt(1,3);
+  const res = exp1 - exp2;
+  return {
+    enunciado: `${base}^${exp1} / ${base}^${exp2}`,
+    tipo: 'text',
+    respuesta: `${base}^${res}`,
+    solucion: `${base}^${exp1} ÷ ${base}^${exp2} = ${base}^${res}`
+  };
+};
+
+GEN10.gPotenciaCociente = () => {
+  const a = randInt(2,5), b = randInt(2,5), exp = randInt(2,3);
+  return {
+    enunciado: `a^${exp} / b^${exp}`,
+    tipo: 'text',
+    respuesta: `(a/b)^${exp}`,
+    solucion: `a^${exp} ÷ b^${exp} = (a/b)^${exp}`
+  };
+};
+
+GEN10.gCoeficienteExponente = () => {
+  const c = randInt(2,5), base = elegir(['x','a','y']), exp = randInt(2,4);
+  return {
+    enunciado: `${c}${base}^${exp}`,
+    tipo: 'text',
+    respuesta: `${c}${base}^${exp}`,
+    solucion: `El coeficiente ${c} y la base ${base} con exponente ${exp} se mantienen`
+  };
+};
+
+const ORDEN10 = [
+  'gMultMismaBase','gMultMismaBase2','gMult3Factores','gMultCoeficientes',
+  'gDivMismaBase','gDivMismaBase2','gDivCoeficientes','gDivMultiVariables',
+  'gPotenciaProducto','gPotenciaProducto2','gPotenciaProducto3','gPotenciaProducto4',
+  'gSimplificarProducto','gSimplificarDivision','gSimplificarDivision2','gSimplificarProducto2',
+  'gExponenteVariable','gExponenteVariable2','gPotenciaCociente','gCoeficienteExponente'
+];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA_EcuacionExponente(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(6,12);
+  const e1 = randInt(1,4), e2 = randInt(1,4);
+  const suma = e1 + e2;
+  if(suma !== expTotal) return gPAA_EcuacionExponente();
+  const correcta = String(e1);
+  const distractores = [String(e2), String(expTotal), String(e1+e2)];
+  return {
+    enunciado: `¿Cuánto vale x en la siguiente ecuación? ${base}^x · ${base}^${e2} = ${base}^${expTotal}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${base}^(x+${e2}) = ${base}^${expTotal} → x + ${e2} = ${expTotal} → x = ${e1}`
+  };
+}
+
+function gPAA_EcuacionExponente2(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(6,12);
+  const e1 = randInt(1,4), e2 = randInt(1,4);
+  const suma = e1 + e2;
+  if(suma !== expTotal) return gPAA_EcuacionExponente2();
+  const correcta = String(e1);
+  const distractores = [String(e2), String(expTotal), String(e1*e2)];
+  return {
+    enunciado: `¿Cuánto vale x en la siguiente ecuación? ${base}^x · ${base}^${e2} = ${base}^${expTotal}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x + ${e2} = ${expTotal} → x = ${e1}`
+  };
+}
+
+function gPAA_DivisionExponente(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(8,15);
+  const e1 = randInt(1,4);
+  const expX = expTotal - e1;
+  const correcta = String(expX);
+  const distractores = [String(e1), String(expTotal), String(expX+2)];
+  return {
+    enunciado: `Si ${base}^x / ${base}^${e1} = ${base}^${expTotal}, ¿cuánto vale x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${base}^(x−${e1}) = ${base}^${expTotal} → x − ${e1} = ${expTotal} → x = ${expX}`
+  };
+}
+
+function gPAA_DivisionExponente2(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(8,15);
+  const e1 = randInt(1,4);
+  const expX = expTotal - e1;
+  const correcta = String(expX);
+  const distractores = [String(e1), String(expTotal), String(expX-2)];
+  return {
+    enunciado: `Si ${base}^x / ${base}^${e1} = ${base}^${expTotal}, ¿cuánto vale x?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x − ${e1} = ${expTotal} → x = ${expX}`
+  };
+}
+
+function gPAA_ValorX(){
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const correcta = String(b);
+  const distractores = [String(a), String(exp), String(a*b)];
+  return {
+    enunciado: `Selecciona el valor de x que cumple: ${a}^${exp} · x^${exp} = ${a*b}^${exp}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}^${exp} · x^${exp} = (${a}x)^${exp} = ${a*b}^${exp} → x = ${b}`
+  };
+}
+
+function gPAA_ValorX2(){
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const correcta = String(b);
+  const distractores = [String(a), String(exp), String(a+b)];
+  return {
+    enunciado: `Selecciona el valor de x que cumple: ${a}^${exp} · x^${exp} = ${a*b}^${exp}`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `(${a}x)^${exp} = ${a*b}^${exp} → x = ${b}`
+  };
+}
+
+function gPAA_SimplificarCociente(){
+  const c1 = randInt(2,4), c2 = randInt(2,4);
+  const expA = randInt(2,4), expB = randInt(2,4);
+  const correcta = `${c1/c2}m^${expA}n^${expB}p`;
+  const distractores = [
+    `${c1}m^${expA}n^${expB}p`,
+    `${c1/c2}m^${expA+1}n^${expB+1}p`,
+    `${c2}m^${expA}n^${expB}p`
+  ];
+  return {
+    enunciado: `¿Cuál es el resultado de simplificar ${c1*2}m^${expA+2}n^${expB+2}p^2 / ${c2*2}m^2n^2p?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${c1*2}÷${c2*2} = ${c1/c2}; m^(${expA+2}−2) = m^${expA}; n^(${expB+2}−2) = n^${expB}; p^(2−1) = p`
+  };
+}
+
+function gEXANI_IgualdadExponente(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(8,15);
+  const e1 = randInt(2,5);
+  const expX = expTotal - e1;
+  const correcta = String(expX);
+  const distractores = [String(e1), String(expTotal), String(expX+3)];
+  return {
+    enunciado: `¿Qué valor debe tener x para que se cumpla ${base}^x · ${base}^${e1} = ${base}^${expTotal}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x + ${e1} = ${expTotal} → x = ${expX}`
+  };
+}
+
+function gEXANI_IgualdadExponente2(){
+  const base = elegir([2,3,5,7]);
+  const expTotal = randInt(8,15);
+  const e1 = randInt(2,5);
+  const expX = expTotal - e1;
+  const correcta = String(expX);
+  const distractores = [String(e1), String(expTotal), String(expX-3)];
+  return {
+    enunciado: `¿Qué valor debe tener x para que se cumpla ${base}^x · ${base}^${e1} = ${base}^${expTotal}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `x + ${e1} = ${expTotal} → x = ${expX}`
+  };
+}
+
+function gEXANI_Equivalente(){
+  const a = randInt(2,4), b = randInt(2,4), exp = randInt(2,3);
+  const correcta = `(${a*b})^${exp}`;
+  const distractores = [`(${a+b})^${exp}`, `(${a*b})^${exp*2}`, `${a*b}^${exp-1}`];
+  return {
+    enunciado: `¿Cuál de las siguientes expresiones es equivalente a ${a}^${exp} · ${b}^${exp}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a}^${exp} · ${b}^${exp} = (${a*b})^${exp}`
+  };
+}
+
+function gEXANI_DivisionCoeficiente(){
+  const c1 = randInt(2,6)*5, c2 = randInt(2,5);
+  const coef = c1/c2;
+  const exp = randInt(2,6);
+  const correcta = `(1/${coef})x^${exp}`;
+  const distractores = [`${coef}x^${exp}`, `(1/${coef})x^${exp+2}`, `${c1}x^${exp}`];
+  return {
+    enunciado: `Realiza la siguiente operación: ${c1}x^${exp+2} ÷ (${c2}x^2)`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${c1}÷${c2} = ${coef}; x^(${exp+2}−2) = x^${exp}`
+  };
+}
+
+function gEXANI_DivisionPotencia(){
+  const a = randInt(2,6), b = randInt(2,4), exp = randInt(2,3);
+  const correcta = `(${a/b})^${exp}`;
+  const distractores = [`(${a*b})^${exp}`, `${a-b}^${exp}`, `(${a/b})^${exp+1}`];
+  return {
+    enunciado: `¿A qué es igual ${a*3}^${exp} ÷ ${b*3}^${exp}?`,
+    tipo: 'radio',
+    opciones: shuffle([correcta, ...distractores]),
+    respuesta: correcta,
+    solucion: `${a*3}^${exp} ÷ ${b*3}^${exp} = (${a*3}/${b*3})^${exp} = (${a/b})^${exp}`
+  };
+}
+
+const EXAMEN10 = [
+  {gen: gPAA_EcuacionExponente, badge: 'PAA'},
+  {gen: gPAA_ValorX, badge: 'PAA'},
+  {gen: gPAA_DivisionExponente, badge: 'PAA'},
+  {gen: gPAA_SimplificarCociente, badge: 'PAA'},
+  {gen: gEXANI_IgualdadExponente, badge: 'EXANI II'},
+  {gen: gEXANI_DivisionCoeficiente, badge: 'EXANI II'},
+  {gen: gEXANI_Equivalente, badge: 'EXANI II'},
+  {gen: gEXANI_DivisionPotencia, badge: 'EXANI II'}
+];
+
+/* --- Render de Clase 10 --- */
+function renderClase10(){
+  const contP = document.getElementById('practica10');
+  const contE = document.getElementById('examen10');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[10].respuestas = {};
+  ORDEN10.forEach((nombre, i)=> contP.appendChild(renderCard(10, i+1, GEN10[nombre]())));
+  EXAMEN10.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(10, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -3616,7 +4086,8 @@ function generarTodo(n){
   if(n === 6) renderClase6();
   if(n === 7) renderClase7();
   if(n === 8) renderClase8();
-  if(n === 9) renderClase9();
+  if(n === 9) renderClase9();     
+  if(n === 10) renderClase10();    
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -3626,7 +4097,7 @@ function generarTodo(n){
 }
 
 // Generar todas las clases al cargar
-[1,2,3,4,5,6,7,8,9].forEach(n => generarTodo(n)); 
+[1,2,3,4,5,6,7,8,9,10].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
