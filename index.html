@@ -1,4 +1,244 @@
-  <!-- ===== CLASE 6 ===== -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Preadmisión 2027 · Práctica aleatoria</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --ink:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444;
+    --warn:#f59e0b; --line:#334155;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b1220,#0f172a 40%); color:var(--ink);
+    line-height:1.5;
+  }
+  header{padding:28px 20px 10px; text-align:center}
+  header h1{margin:0 0 6px; font-size:1.5rem}
+  header p{margin:0; color:var(--muted); font-size:.95rem}
+
+  .tabs{
+    position:sticky; top:0; z-index:10;
+    background:rgba(15,23,42,.95); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex; gap:16px; flex-wrap:wrap; justify-content:center;
+    padding:10px 16px;
+  }
+  .tabs-group{
+    display:flex; gap:6px; flex-wrap:wrap;
+    align-items:center; justify-content:center;
+    padding:4px 8px; border-radius:14px;
+  }
+  .tabs-examen{
+    background:rgba(56,189,248,.08);
+    border:1px solid rgba(56,189,248,.3);
+  }
+  .tabs-label{
+    font-size:.75rem; font-weight:700; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.5px; margin-right:4px;
+  }
+  .tabs-examen .tabs-label{ color:var(--accent); }
+  .tabs button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:8px 16px; border-radius:10px; cursor:pointer; font-weight:600;
+    transition:.15s; font-size:.9rem;
+  }
+  .tabs button:hover{background:#31415c; border-color:var(--accent)}
+  .tabs button.active{background:var(--accent); color:#06263a; border-color:var(--accent)}
+  .tabs-examen button{background:#0b3b52; border-color:#125a7a; color:var(--accent)}
+  .tabs-examen button:hover{background:#0e4a66}
+  .tabs-examen button.active{background:var(--accent); color:#06263a}
+
+  .wrap{max-width:960px; margin:0 auto; padding:16px 16px 60px}
+  .bar{
+    display:flex; gap:10px; flex-wrap:wrap;
+    justify-content:center; align-items:center;
+    padding:10px 0 14px;
+  }
+  .bar button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; transition:.15s;
+  }
+  .bar button:hover{background:#31415c; border-color:var(--accent)}
+  .bar button.primary{background:var(--accent); color:#06263a; border-color:var(--accent)}
+  .bar button.primary:hover{filter:brightness(1.1)}
+  .score{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px 14px; font-weight:700; color:var(--accent);
+  }
+  section{margin-top:26px}
+  section h2{
+    font-size:1.05rem; color:var(--accent); letter-spacing:.5px;
+    text-transform:uppercase; border-left:4px solid var(--accent);
+    padding-left:10px; margin:0 0 12px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin-bottom:14px;
+  }
+  .q{font-weight:600; margin-bottom:8px}
+  .q .num{color:var(--accent); margin-right:6px}
+  .help{color:var(--muted); font-size:.85rem; margin:2px 0 10px}
+  input[type=text]{
+    width:100%; background:#0b1526; color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:1rem; font-family:inherit;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--accent)}
+  .opts{display:grid; gap:8px; margin-top:8px}
+  .opts label{
+    display:flex; gap:10px; align-items:flex-start; background:#0b1526;
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    cursor:pointer; transition:.15s;
+  }
+  .opts label:hover{border-color:var(--accent)}
+  .opts input{accent-color:var(--accent); margin-top:3px}
+  .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
+  .actions button{
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:.9rem;
+  }
+  .actions button:hover{border-color:var(--accent)}
+  .feedback{font-size:.9rem; font-weight:600; margin-left:2px}
+  .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:var(--bad)}
+  .feedback.warn{color:var(--warn)}
+  .solution{
+    display:none; margin-top:10px; background:#0b1526; border:1px dashed var(--line);
+    border-radius:10px; padding:10px 12px; font-size:.9rem; color:#cbd5e1;
+  }
+  .solution.show{display:block}
+  .solution b{color:var(--accent)}
+  .badge{
+    display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.5px;
+    background:#0b3b52; color:var(--accent); border:1px solid #125a7a;
+    border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle;
+  }
+  .badge.exani{background:#3b2a0b; color:var(--warn); border-color:#6b4d12}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:20px}
+  .correct-highlight{border-color:var(--ok)!important; box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+  .wrong-highlight{border-color:var(--bad)!important; box-shadow:0 0 0 2px rgba(239,68,68,.25)}
+  .note{
+    background:#0b2a1f; border:1px solid #166534; color:#86efac;
+    border-radius:10px; padding:10px 12px; font-size:.85rem; margin-bottom:14px;
+  }
+  .pane{display:none}
+  .pane.active{display:block}
+  sup{font-size:.75em; vertical-align:super; line-height:0; color:var(--accent); font-weight:700}
+  @media print{
+    .bar, .actions, footer, .tabs{display:none!important}
+    .solution{display:block!important; border-style:solid}
+    body{background:#fff; color:#000}
+    .card{border-color:#ccc}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Taller Preadmisión 2027</h1>
+  <p>Práctica aleatoria · 11 clases + simulacro PAA</p>
+</header>
+
+<div class="tabs">
+  <div class="tabs-group">
+    <span class="tabs-label">📚 Clases</span>
+    <button class="active" onclick="cambiarClase(1, this)">1 · Jerarquía</button>
+    <button onclick="cambiarClase(2, this)">2 · Múltiplos</button>
+    <button onclick="cambiarClase(3, this)">3 · Razones</button>
+    <button onclick="cambiarClase(4, this)">4 · Porcentajes</button>
+    <button onclick="cambiarClase(5, this)">5 · MCM/MCD</button>
+    <button onclick="cambiarClase(6, this)">6 · Fracciones +/−</button>
+    <button onclick="cambiarClase(7, this)">7 · Fracciones ×/÷</button>
+    <button onclick="cambiarClase(8, this)">8 · Probl. fracciones</button>
+    <button onclick="cambiarClase(10, this)">10 · Exponentes ×/÷</button>
+    <button onclick="cambiarClase(11, this)">11 · Exponentes pot/raíz</button>
+  </div>
+  <div class="tabs-group tabs-examen">
+    <span class="tabs-label">📝 Examen</span>
+    <button onclick="cambiarClase(9, this)">9 · Simulacro PAA</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== CLASE 1 ===== -->
+  <div class="pane active" id="pane1">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, las operaciones cambian.</div>
+    <div class="bar">
+      <span class="score" id="score1">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(1)">Revisar todo</button>
+      <button onclick="mostrarTodas(1)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(1)">Limpiar</button>
+      <button onclick="generarTodo(1)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica1"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen1"></div></section>
+  </div>
+
+  <!-- ===== CLASE 2 ===== -->
+  <div class="pane" id="pane2">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score2">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(2)">Revisar todo</button>
+      <button onclick="mostrarTodas(2)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(2)">Limpiar</button>
+      <button onclick="generarTodo(2)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica2"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen2"></div></section>
+  </div>
+
+  <!-- ===== CLASE 3 ===== -->
+  <div class="pane" id="pane3">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score3">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(3)">Revisar todo</button>
+      <button onclick="mostrarTodas(3)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(3)">Limpiar</button>
+      <button onclick="generarTodo(3)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica3"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen3"></div></section>
+  </div>
+
+  <!-- ===== CLASE 4 ===== -->
+  <div class="pane" id="pane4">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los porcentajes cambian.</div>
+    <div class="bar">
+      <span class="score" id="score4">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(4)">Revisar todo</button>
+      <button onclick="mostrarTodas(4)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(4)">Limpiar</button>
+      <button onclick="generarTodo(4)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica4"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen4"></div></section>
+  </div>
+
+  <!-- ===== CLASE 5 ===== -->
+  <div class="pane" id="pane5">
+    <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
+    <div class="bar">
+      <span class="score" id="score5">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(5)">Revisar todo</button>
+      <button onclick="mostrarTodas(5)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(5)">Limpiar</button>
+      <button onclick="generarTodo(5)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica5"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen5"></div></section>
+  </div>
+<!-- ===== CLASE 6 ===== -->
   <div class="pane" id="pane6">
     <div class="note">✅ Cada vez que recargues o pulses <b>🔄 Nuevos ejercicios</b>, los números cambian.</div>
     <div class="bar">
