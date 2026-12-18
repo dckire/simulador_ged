@@ -188,6 +188,8 @@
     <button onclick="cambiarClase(8, this)">8 · Probl. fracc.</button>
     <button onclick="cambiarClase(10, this)">10 · Exp. ×/÷</button>
     <button onclick="cambiarClase(11, this)">11 · Exp. pot/raíz</button>
+    <button onclick="cambiarClase(12, this)">12 · Despeje</button>
+    <button onclick="cambiarClase(13, this)">13 · Inecuaciones</button>
   </div>
   <div class="tabs-group tabs-examen">
     <span class="tabs-label">📝 Examen</span>
@@ -351,14 +353,42 @@
     <section><h2>Práctica directa · 1 a 20</h2><div id="practica11"></div></section>
     <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen11"></div></section>
   </div>
-
+  <!-- ===== CLASE 12: DESPEJE DE ECUACIONES ===== -->
+  <div class="pane" id="pane12">
+    <div class="note">✅ Pulsa <b>🔄 Nuevos ejercicios</b> para cambiar los números.</div>
+    <div class="bar">
+      <span class="score" id="score12">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(12)">Revisar todo</button>
+      <button onclick="mostrarTodas(12)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(12)">Limpiar</button>
+      <button onclick="generarTodo(12)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica12"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen12"></div></section>
+  </div>
+    <!-- ===== CLASE 13: INECUACIONES ===== -->
+  <div class="pane" id="pane13">
+    <div class="note">✅ Pulsa <b>🔄 Nuevos ejercicios</b> para cambiar los números.</div>
+    <div class="bar">
+      <span class="score" id="score13">Aciertos: 0 / 28</span>
+      <button class="primary" onclick="revisarTodo(13)">Revisar todo</button>
+      <button onclick="mostrarTodas(13)">Mostrar respuestas</button>
+      <button onclick="limpiarTodo(13)">Limpiar</button>
+      <button onclick="generarTodo(13)">🔄 Nuevos ejercicios</button>
+      <button onclick="window.print()">Imprimir</button>
+    </div>
+    <section><h2>Práctica directa · 1 a 20</h2><div id="practica13"></div></section>
+    <section><h2>Tipo examen · PAA y EXANI II</h2><div id="examen13"></div></section>
+  </div>
+  
 </div>
 
 <script>
-const TOTAL = {1:28,2:28,3:28,4:28,5:28,6:28,7:28,8:28,9:48,10:28,11:28};
+const TOTAL = {1:28,2:28,3:28,4:28,5:28,6:28,7:28,8:28,9:48,10:28,11:28,12:28,13:28};
 const estado = {};
-[1,2,3,4,5,6,7,8,9,10,11].forEach(n => estado[n] = {aciertos:new Set(), respuestas:{}});
-
+[1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(n => estado[n] = {aciertos:new Set(), respuestas:{}});
+  
 function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
 function elegir(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
 function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -938,6 +968,491 @@ function resetTimer(){
   document.getElementById('timer9').textContent = '⏱ 90:00';
 }
 
+  
+/* ============ CLASE 12: DESPEJE DE ECUACIONES ============ */
+const GEN12 = {};
+
+/* --- Práctica directa 1-4: ecuaciones simples --- */
+GEN12.g1 = () => {
+  const a = randInt(1,10), x = randInt(-10,10);
+  const b = x + a;
+  return {enunciado:`x + ${a} = ${b}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${b} − ${a} = ${x}`};
+};
+GEN12.g2 = () => {
+  const a = randInt(1,10), x = randInt(-10,10);
+  const b = x - a;
+  return {enunciado:`x − ${a} = ${b}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${b} + ${a} = ${x}`};
+};
+GEN12.g3 = () => {
+  const a = randInt(2,9) * (Math.random() < 0.5 ? 1 : -1);
+  const x = randInt(-10,10);
+  const b = a * x;
+  return {enunciado:`${a}x = ${b}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${b} ÷ ${a} = ${x}`};
+};
+GEN12.g4 = () => {
+  const a = randInt(2,9) * (Math.random() < 0.5 ? 1 : -1);
+  const x = randInt(-10,10);
+  const b = x / a;
+  if(!Number.isInteger(b)) return GEN12.g4();
+  return {enunciado:`x/${a} = ${b}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${b} × ${a} = ${x}`};
+};
+
+/* --- Práctica directa 5-8: ecuaciones con x en ambos lados --- */
+GEN12.g5 = () => {
+  const a = randInt(2,6), x = randInt(-8,8), b = randInt(1,10);
+  const c = a*x - b;
+  return {enunciado:`${a}x − ${b} = ${c}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a}x = ${c} + ${b}; x = ${x}`};
+};
+GEN12.g6 = () => {
+  const a = randInt(2,6), b = randInt(1,10), c = randInt(2,6), x = randInt(-8,8);
+  const d = a*x - b;
+  const e = c*x + d;
+  return {enunciado:`${a}x − ${b} = ${c}x + ${d}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a}x − ${c}x = ${d} + ${b}; x = ${x}`};
+};
+GEN12.g7 = () => {
+  const a = randInt(2,5), b = randInt(1,10), c = randInt(2,5), d = randInt(1,10), x = randInt(-8,8);
+  const res = a*x + b;
+  const res2 = c*x - d;
+  if(res !== res2) return GEN12.g7();
+  return {enunciado:`${a}x + ${b} = ${c}x − ${d}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a}x − ${c}x = −${d} − ${b}; x = ${x}`};
+};
+GEN12.g8 = () => {
+  const a = randInt(2,5), b = randInt(1,8), c = randInt(2,5), d = randInt(1,8), x = randInt(-6,6);
+  const res = a*x + b;
+  const res2 = c + d*x;
+  if(res !== res2) return GEN12.g8();
+  return {enunciado:`${a}x + ${b} = ${c} + ${d}x`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a}x − ${d}x = ${c} − ${b}; x = ${x}`};
+};
+
+/* --- Práctica directa 9-12: con paréntesis --- */
+GEN12.g9 = () => {
+  const a = randInt(2,4), b = randInt(2,5), c = randInt(2,4), d = randInt(1,10), x = randInt(-5,5);
+  const res1 = a*(b*x - c);
+  const res2 = d*x + b;
+  if(res1 !== res2) return GEN12.g9();
+  return {enunciado:`${a}(${b}x − ${c}) = ${d}x + ${b}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a*b}x − ${a*c} = ${d}x + ${b}; x = ${x}`};
+};
+GEN12.g10 = () => {
+  const a = randInt(2,4), b = randInt(1,5), c = randInt(2,4), d = randInt(1,5), x = randInt(-6,6);
+  const res1 = a*(x + b);
+  const res2 = c*(d*x - b);
+  if(res1 !== res2) return GEN12.g10();
+  return {enunciado:`${a}(x + ${b}) = ${c}(${d}x − ${b})`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`${a}x + ${a*b} = ${c*d}x − ${c*b}; x = ${x}`};
+};
+GEN12.g11 = () => {
+  const a = randInt(2,4), b = randInt(1,5), c = randInt(1,4), d = randInt(1,5), e = randInt(1,5), f = randInt(1,10), x = randInt(-5,5);
+  const res1 = a*(c*x - b) - d*x;
+  const res2 = e*(x + f) - e;
+  if(res1 !== res2) return GEN12.g11();
+  return {enunciado:`${a}(${c}x − ${b}) − ${d}x = ${e}(x + ${f}) − ${e}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g12 = () => {
+  const a = randInt(2,4), b = randInt(1,5), c = randInt(1,4), d = randInt(1,5), e = randInt(1,5), x = randInt(-5,5);
+  const res1 = a*(-c*x + b) - x;
+  const res2 = -e*(d*x + 1) + e;
+  if(res1 !== res2) return GEN12.g12();
+  return {enunciado:`${a}(−${c}x + ${b}) − x = −${e}(${d}x + 1) + ${e}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+
+/* --- Práctica directa 13-20: con fracciones --- */
+GEN12.g13 = () => {
+  const a = randInt(2,5), x = randInt(2,20);
+  const b = x / a;
+  if(!Number.isInteger(b)) return GEN12.g13();
+  const c = x - 8;
+  return {enunciado:`x/${a} = x − ${c}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${a}(x − ${c}); x = ${x}`};
+};
+GEN12.g14 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(2,15);
+  const c = (x + b) / a;
+  if(!Number.isInteger(c)) return GEN12.g14();
+  const d = x + 5;
+  return {enunciado:`(${a}x − ${b})/${a} = x + ${d}`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g15 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(2,15);
+  const c = x + 8;
+  const num = a*x + b;
+  const den = 5;
+  if(num % den !== 0) return GEN12.g15();
+  return {enunciado:`(${a}x + ${b})/5 − 2 = x`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g16 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-10,-1);
+  const num = -x + b;
+  if(num % 4 !== 0) return GEN12.g16();
+  return {enunciado:`(−x + ${b})/4 − 3 = x`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g17 = () => {
+  const a = randInt(2,5), b = randInt(1,10), c = randInt(1,5), d = randInt(1,10), x = randInt(2,20);
+  const num1 = 2*x + 3, num2 = x - 3;
+  if(num1 % 5 !== 0 || num2 % 2 !== 0) return GEN12.g17();
+  return {enunciado:`(${a}x + 3)/5 = (${c}x − 3)/2`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g18 = () => {
+  const a = randInt(2,4), x = randInt(-5,5);
+  const num1 = x + 2, num2 = x + 4;
+  if(num1 % 3 !== 0 || num2 % 2 !== 0) return GEN12.g18();
+  return {enunciado:`(x + 2)/3 + 1 = (x + 4)/2`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x = ${x}`};
+};
+GEN12.g19 = () => {
+  const x = randInt(2,15), num = x + 7, den = x - 3;
+  if(den === 0 || num / den !== 3) return GEN12.g19();
+  return {enunciado:`(x + 7)/(x − 3) = 3`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x + 7 = 3(x − 3); x = ${x}`};
+};
+GEN12.g20 = () => {
+  const x = randInt(-10,-1), num = x - 6, den = 3*x + 2;
+  if(den === 0 || num / den !== 1) return GEN12.g20();
+  return {enunciado:`(x − 6)/(3x + 2) = 1`, tipo:'text',
+    respuesta:`x = ${x}`, solucion:`x − 6 = 3x + 2; x = ${x}`};
+};
+
+const ORDEN12 = ['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g14','g15','g16','g17','g18','g19','g20'];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA12a(){
+  const x = randInt(1,15);
+  const suma = x + 13;
+  const res = 4*x;
+  const correcta = String(res);
+  return {enunciado:`Si x + 13 = ${suma}, ¿cuál es el valor de 4x?`,
+    tipo:'radio', opciones:shuffle([correcta,String(4*x+4),String(4*x-4),String(4*x*2)]),
+    respuesta:correcta, solucion:`x = ${x}; 4x = ${res}`};
+}
+function gPAA12b(){
+  const x = randInt(-20,20);
+  const res1 = (x-8)/3, res2 = (x+7)/6;
+  if(res1 !== res2) return gPAA12b();
+  const correcta = String(x);
+  return {enunciado:`¿Cuál es el valor de x en (x − 8)/3 = (x + 7)/6?`,
+    tipo:'radio', opciones:shuffle([correcta,'23/3',String(x+5),String(x-5)]),
+    respuesta:correcta, solucion:`6(x − 8) = 3(x + 7); x = ${x}`};
+}
+function gPAA12c(){
+  const x = randInt(1,15);
+  const res1 = 7*x - 5, res2 = 3*x + 19;
+  if(res1 !== res2) return gPAA12c();
+  const correcta = String(x);
+  return {enunciado:`¿Cuál es el valor de x en 7x − 5 = 3x + 19?`,
+    tipo:'radio', opciones:shuffle([correcta,'7/2','12/5',String(x+2)]),
+    respuesta:correcta, solucion:`4x = 24; x = ${x}`};
+}
+function gPAA12d(){
+  const inicial = randInt(50,100), semanal = randInt(20,50), semanas = 12;
+  const final = inicial + semanal*semanas;
+  const correcta = String(semanal);
+  return {enunciado:`Ana tenía $${inicial} ahorrados. Cada semana ahorra lo mismo y, a las ${semanas} semanas, tiene $${final}. ¿Cuánto ahorra por semana?`,
+    tipo:'radio', opciones:shuffle([correcta,String(semanal+5),String(semanal-5),String(semanal*2)]),
+    respuesta:correcta, solucion:`${final} − ${inicial} = ${final-inicial}; ÷${semanas} = ${semanal}`};
+}
+function gEXANI12a(){
+  const x = randInt(2,12), a = randInt(3,6), b = randInt(2,5), c = randInt(1,10);
+  const res1 = a*x - b, res2 = (a-c)*x + c*x + c;
+  if(res1 !== res2) return gEXANI12a();
+  return {enunciado:`¿Cuál es el valor de x en ${a}x − ${b} = ${a-c}x + ${c}?`,
+    tipo:'radio', opciones:shuffle([String(x),String(x+2),String(x-2),String(x*2)]),
+    respuesta:String(x), solucion:`x = ${x}`};
+}
+function gEXANI12b(){
+  const x = randInt(2,12);
+  const res1 = 3*x - 5, res2 = 2*x + 7;
+  if(res1 !== res2) return gEXANI12b();
+  return {enunciado:`¿Cuál es el valor de x en 3x − 5 = 2x + 7?`,
+    tipo:'radio', opciones:shuffle([String(x),String(x+1),String(x-1),String(x*2)]),
+    respuesta:String(x), solucion:`x = ${x}`};
+}
+function gEXANI12c(){
+  const x = randInt(2,10), a = randInt(2,5), b = randInt(1,5);
+  const res1 = a*x + b, res2 = x + a*b;
+  if(res1 !== res2) return gEXANI12c();
+  return {enunciado:`¿Cuál es el valor de x en ${a}x + ${b} = x + ${a*b}?`,
+    tipo:'radio', opciones:shuffle([String(x),String(x+1),String(x-1),String(x*2)]),
+    respuesta:String(x), solucion:`x = ${x}`};
+}
+function gEXANI12d(){
+  const x = randInt(2,10), a = randInt(2,4), b = randInt(1,5);
+  const res1 = a*(x + b), res2 = 2*(a*x - b);
+  if(res1 !== res2) return gEXANI12d();
+  return {enunciado:`¿Cuál es el valor de x en ${a}(x + ${b}) = 2(${a}x − ${b})?`,
+    tipo:'radio', opciones:shuffle([String(x),String(x+1),String(x-1),String(x*2)]),
+    respuesta:String(x), solucion:`x = ${x}`};
+}
+
+const EXAMEN12 = [
+  {gen: gPAA12a, badge:'PAA'},
+  {gen: gPAA12b, badge:'PAA'},
+  {gen: gPAA12c, badge:'PAA'},
+  {gen: gPAA12d, badge:'PAA'},
+  {gen: gEXANI12a, badge:'EXANI II'},
+  {gen: gEXANI12b, badge:'EXANI II'},
+  {gen: gEXANI12c, badge:'EXANI II'},
+  {gen: gEXANI12d, badge:'EXANI II'}
+];
+
+/* --- Render de Clase 12 --- */
+function renderClase12(){
+  const contP = document.getElementById('practica12');
+  const contE = document.getElementById('examen12');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[12].respuestas = {};
+  ORDEN12.forEach((nombre, i)=> contP.appendChild(renderCard(12, i+1, GEN12[nombre]())));
+  EXAMEN12.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(12, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
+/* ============ CLASE 13: INECUACIONES ============ */
+const GEN13 = {};
+
+/* --- Práctica directa 1-8: inecuaciones simples --- */
+GEN13.g1 = () => {
+  const a = randInt(1,10), x = randInt(-5,15);
+  const b = x + a;
+  return {enunciado:`x + ${a} > ${b}`, tipo:'text',
+    respuesta:`x > ${x}`, solucion:`x > ${b} − ${a} = ${x}`};
+};
+GEN13.g2 = () => {
+  const a = randInt(1,10), x = randInt(-5,15);
+  const b = x - a;
+  return {enunciado:`x − ${a} < ${b}`, tipo:'text',
+    respuesta:`x < ${x}`, solucion:`x < ${b} + ${a} = ${x}`};
+};
+GEN13.g3 = () => {
+  const a = randInt(2,9), x = randInt(-5,15);
+  const b = a * x;
+  return {enunciado:`${a}x ≥ ${b}`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`x ≥ ${b} ÷ ${a} = ${x}`};
+};
+GEN13.g4 = () => {
+  const a = randInt(2,6), b = randInt(1,10), x = randInt(-5,15);
+  const c = a*x + b;
+  return {enunciado:`${a}x + ${b} ≤ ${c}`, tipo:'text',
+    respuesta:`x ≤ ${x}`, solucion:`${a}x ≤ ${c} − ${b}; x ≤ ${x}`};
+};
+GEN13.g5 = () => {
+  const a = randInt(1,8), x = randInt(-5,15);
+  const b = -x + a;
+  return {enunciado:`−x + ${a} < ${b}`, tipo:'text',
+    respuesta:`x > ${x}`, solucion:`−x < ${b} − ${a}; x > ${x}`};
+};
+GEN13.g6 = () => {
+  const a = randInt(2,9), x = randInt(-10,-1);
+  const b = -a * x;
+  return {enunciado:`−${a}x ≥ ${b}`, tipo:'text',
+    respuesta:`x ≤ ${x}`, solucion:`x ≤ ${b} ÷ (−${a}) = ${x}`};
+};
+GEN13.g7 = () => {
+  const a = randInt(2,6), b = randInt(1,10), x = randInt(-5,10);
+  const c = -a*x + b;
+  return {enunciado:`−${a}x + ${b} ≤ ${c}`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`−${a}x ≤ ${c} − ${b}; x ≥ ${x}`};
+};
+GEN13.g8 = () => {
+  const a = randInt(2,9), x = randInt(-5,-1);
+  const b = -a * x;
+  return {enunciado:`−${a}x > ${b}`, tipo:'text',
+    respuesta:`x < ${x}`, solucion:`x < ${b} ÷ (−${a}) = ${x}`};
+};
+
+/* --- Práctica directa 9-12: con x en ambos lados --- */
+GEN13.g9 = () => {
+  const a = randInt(2,6), b = randInt(1,10), c = randInt(2,5), d = randInt(1,10), x = randInt(-5,10);
+  const res = a*x - b;
+  const res2 = c*x + d;
+  if(res <= res2) return GEN13.g9();
+  return {enunciado:`${a}x − ${b} > ${c}x + ${d}`, tipo:'text',
+    respuesta:`x > ${x}`, solucion:`${a}x − ${c}x > ${d} + ${b}; x > ${x}`};
+};
+GEN13.g10 = () => {
+  const a = randInt(2,6), b = randInt(1,10), c = randInt(2,5), d = randInt(1,10), x = randInt(-5,10);
+  const res = a*x + b;
+  const res2 = c*x - d;
+  if(res < res2) return GEN13.g10();
+  return {enunciado:`${a}x + ${b} ≥ ${c}x − ${d}`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`${a}x − ${c}x ≥ −${d} − ${b}; x ≥ ${x}`};
+};
+GEN13.g11 = () => {
+  const a = randInt(2,5), b = randInt(1,10), x = randInt(-5,10);
+  const c = x + 4*a + b;
+  return {enunciado:`x ≤ ${a}x + ${b}`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`x − ${a}x ≤ ${b}; −${a-1}x ≤ ${b}; x ≥ ${x}`};
+};
+GEN13.g12 = () => {
+  const a = randInt(2,5), b = randInt(1,10), x = randInt(-5,10);
+  const c = a*x - b;
+  return {enunciado:`${a}x − ${b} < ${a}x`, tipo:'text',
+    respuesta:`x < ${x}`, solucion:`${a}x − ${a}x < ${b}; 0 < ${b} → x < ${x}`};
+};
+
+/* --- Práctica directa 13-16: con paréntesis --- */
+GEN13.g13 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = x + 3;
+  return {enunciado:`${a}(x − ${b}) ≤ x + ${c}`, tipo:'text',
+    respuesta:`x ≤ ${x}`, solucion:`${a}x − ${a*b} ≤ x + ${c}; x ≤ ${x}`};
+};
+GEN13.g14 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = 4*x + 17;
+  return {enunciado:`${a}(2x + ${b}) > ${c}`, tipo:'text',
+    respuesta:`x > ${x}`, solucion:`${2*a}x + ${a*b} > ${c}; x > ${x}`};
+};
+GEN13.g15 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = x - 2;
+  return {enunciado:`${a}(x + ${b}) ≥ ${c}`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`${a}x + ${a*b} ≥ ${c}; x ≥ ${x}`};
+};
+GEN13.g16 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = 3*x + 5;
+  return {enunciado:`${a}(x − 2) < 2(${c})`, tipo:'text',
+    respuesta:`x < ${x}`, solucion:`${a}x − ${2*a} < ${2*c}; x < ${x}`};
+};
+
+/* --- Práctica directa 17-20: combinadas --- */
+GEN13.g17 = () => {
+  const a = randInt(2,4), b = randInt(1,10), c = randInt(2,4), d = randInt(1,10), x = randInt(-5,10);
+  const res = a*(3*x - 2) - 3;
+  const res2 = 7*(x + d);
+  if(res >= res2) return GEN13.g17();
+  return {enunciado:`${a}(3x − 2) − 3 < 7(x + ${d})`, tipo:'text',
+    respuesta:`x < ${x}`, solucion:`${3*a}x − ${2*a} − 3 < 7x + ${7*d}; x < ${x}`};
+};
+GEN13.g18 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = x + 4;
+  return {enunciado:`${a}(x + ${b}) + x ≥ 2(x + ${c}) + 14`, tipo:'text',
+    respuesta:`x ≥ ${x}`, solucion:`${a}x + ${a*b} + x ≥ 2x + ${2*c} + 14; x ≥ ${x}`};
+};
+GEN13.g19 = () => {
+  const a = randInt(2,4), b = randInt(1,5), x = randInt(-5,10);
+  const c = 4*x - 9;
+  return {enunciado:`${a}(3x − ${b}) − 4x > 2(${c})`, tipo:'text',
+    respuesta:`x > ${x}`, solucion:`${3*a}x − ${a*b} − 4x > ${2*c}; x > ${x}`};
+};
+GEN13.g20 = () => {
+  const a = randInt(2,4), b = randInt(1,10), x = randInt(-5,10);
+  const c = -2*x - 1;
+  return {enunciado:`${a}(x + ${b}) + 3x ≤ 3(${c}) + 22`, tipo:'text',
+    respuesta:`x ≤ ${x}`, solucion:`${a}x + ${a*b} + 3x ≤ ${3*c} + 22; x ≤ ${x}`};
+};
+
+const ORDEN13 = ['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g14','g15','g16','g17','g18','g19','g20'];
+
+/* --- Tipo examen PAA/EXANI II --- */
+function gPAA13a(){
+  const a = randInt(2,6), b = randInt(1,10), x = randInt(-10,10);
+  const res = -a*x + b;
+  const correcta = `m ${x >= 0 ? '<' : '>'} ${x}`;
+  return {enunciado:`¿Cuál es la solución de −${a}m + ${b} > ${res}?`,
+    tipo:'radio', opciones:shuffle([correcta, `m ${x >= 0 ? '>' : '<'} ${x}`, `m < ${-x}`, `m > ${-x}`]),
+    respuesta:correcta, solucion:`−${a}m > ${res - b}; m ${x >= 0 ? '<' : '>'} ${x}`};
+}
+function gPAA13b(){
+  const a = randInt(2,5), b = randInt(1,10), x = randInt(-5,10);
+  const c = a*x + b;
+  const correcta = String(x);
+  return {enunciado:`Si ${a}x + ${b} ≤ ${c}, ¿cuál es el máximo valor que puede tener x?`,
+    tipo:'radio', opciones:shuffle([correcta, String(x+2), String(x-2), String(x*2)]),
+    respuesta:correcta, solucion:`${a}x ≤ ${c-b}; x ≤ ${x}`};
+}
+function gPAA13c(){
+  const a = randInt(2,5), b = randInt(1,10), c = randInt(1,5), d = randInt(1,10), x = randInt(-5,10);
+  const correcta = `x ≤ ${x}`;
+  return {enunciado:`¿Cuál es la solución de ${a}(3x + ${b}) − 3x ≤ −${c}(x + 1) + 1?`,
+    tipo:'radio', opciones:shuffle([correcta, `x < ${x}`, `x ≤ ${-x}`, `x ≥ ${x}`]),
+    respuesta:correcta, solucion:`x ≤ ${x}`};
+}
+function gPAA13d(){
+  const x = randInt(-10,10);
+  const correcta = `x ≥ ${x}`;
+  return {enunciado:`¿Cuál es la solución de 3x − 7 ≤ 2?`,
+    tipo:'radio', opciones:shuffle([correcta, `x ≤ ${x}`, `x > ${x}`, `x < ${-x}`]),
+    respuesta:correcta, solucion:`3x ≤ 9; x ≤ ${x}`};
+}
+function gEXANI13a(){
+  const correcta = 'x ≥ 60';
+  return {enunciado:`Para aprobar un curso, un estudiante debe obtener por lo menos 60 puntos en el examen final. Si x es su puntaje, ¿cuál opción representa esta condición?`,
+    tipo:'radio', opciones:shuffle([correcta, 'x > 60', 'x ≤ 60']),
+    respuesta:correcta, solucion:`"Por lo menos 60" significa x ≥ 60`};
+}
+function gEXANI13b(){
+  const a = randInt(2,5), b = randInt(1,15), x = randInt(-10,10);
+  const correcta = `(−∞, ${x}]`;
+  return {enunciado:`¿Cuál es el conjunto solución de −${a}x + ${b} ≤ ${-a*x + b}?`,
+    tipo:'radio', opciones:shuffle([correcta, `(${x}, ∞)`, `[${x}, ∞)`, `(−∞, ${x})`]),
+    respuesta:correcta, solucion:`−${a}x ≤ ${-a*x}; x ≥ ${x}`};
+}
+function gEXANI13c(){
+  const a = randInt(2,5), b = randInt(1,10), x = randInt(-5,10);
+  const correcta = `x ≤ ${x}`;
+  return {enunciado:`¿Cuál es la solución de ${a}x + ${b} ≤ ${a*x + b}?`,
+    tipo:'radio', opciones:shuffle([correcta, `x < ${x}`, `x ≥ ${x}`, `x > ${x}`]),
+    respuesta:correcta, solucion:`x ≤ ${x}`};
+}
+function gEXANI13d(){
+  const a = randInt(2,5), b = randInt(1,10), x = randInt(-5,10);
+  const correcta = `x > ${x}`;
+  return {enunciado:`¿Cuál es la solución de −${a}x + ${b} < ${-a*x + b}?`,
+    tipo:'radio', opciones:shuffle([correcta, `x < ${x}`, `x ≥ ${x}`, `x ≤ ${x}`]),
+    respuesta:correcta, solucion:`x > ${x}`};
+}
+
+const EXAMEN13 = [
+  {gen: gPAA13a, badge:'PAA'},
+  {gen: gPAA13b, badge:'PAA'},
+  {gen: gPAA13c, badge:'PAA'},
+  {gen: gPAA13d, badge:'PAA'},
+  {gen: gEXANI13a, badge:'EXANI II'},
+  {gen: gEXANI13b, badge:'EXANI II'},
+  {gen: gEXANI13c, badge:'EXANI II'},
+  {gen: gEXANI13d, badge:'EXANI II'}
+];
+
+/* --- Render de Clase 13 --- */
+function renderClase13(){
+  const contP = document.getElementById('practica13');
+  const contE = document.getElementById('examen13');
+  contP.innerHTML = ''; contE.innerHTML = '';
+  estado[13].respuestas = {};
+  ORDEN13.forEach((nombre, i)=> contP.appendChild(renderCard(13, i+1, GEN13[nombre]())));
+  EXAMEN13.forEach((g, i)=>{
+    const q = 21 + i;
+    const card = renderCard(13, q, g.gen());
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (g.badge==='EXANI II' ? ' exani' : '');
+    badge.textContent = g.badge;
+    card.querySelector('.q').appendChild(badge);
+    contE.appendChild(card);
+  });
+}
+
 /* ============ ARRANQUE ============ */
 function generarTodo(n){
   estado[n].aciertos.clear();
@@ -952,6 +1467,8 @@ function generarTodo(n){
   if(n === 9) renderClase9();
   if(n === 10) renderClase10();
   if(n === 11) renderClase11();
+  if(n === 12) renderClase12();
+  if(n === 13) renderClase13();  // ← NUEVA
   actualizarScore(n);
   document.querySelectorAll('#pane'+n+' input[type=text]').forEach(inp=>{
     inp.addEventListener('keydown', e=>{
@@ -960,7 +1477,7 @@ function generarTodo(n){
   });
 }
 
-[1,2,3,4,5,6,7,8,9,10,11].forEach(n => generarTodo(n));
+[1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(n => generarTodo(n));
 </script>
 </body>
 </html>
